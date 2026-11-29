@@ -1980,6 +1980,71 @@
         }
       }
 
+      // Mr. Comiskey's drum kits (the same samples as PianoLab): public/samples/drums/<kit>/kick|snare|hat|open.wav.
+      // Loaded only when a pattern is first played; the old synth drums play if a kit can't load.
+      const DRUM_KITS = [['909', '909 Machine'], ['live', 'Live Kit'], ['trap', 'Trap Kit'], ['soft', 'Soft Kit']];
+      const KIT_DB = { kick: -3, snare: -7, hat: -13, open: -14 };
+      const KIT_NUDGE = { soft: { snare: 5 } }; // the soft kit's cross stick is a quiet sample
+      const KIT_MASTER = 0.5;
+      const kitFiles = {};
+      const fetchKit = (id) => {
+        if (!kitFiles[id]) {
+          const base = (window.location.origin || '') + '/samples/drums/' + id + '/';
+          kitFiles[id] = Promise.all(['kick', 'snare', 'hat', 'open'].map(async (d) => {
+            const res = await fetch(base + d + '.wav');
+            if (!res.ok) throw new Error('Missing drum sample ' + id + '/' + d);
+            return res.arrayBuffer();
+          }));
+          kitFiles[id].catch(() => { delete kitFiles[id]; });
+        }
+        return kitFiles[id];
+      };
+      // Auto: pick the kit that suits the pattern's style.
+      const kitFor = (pat) => {
+        const st = (pat.meta && pat.meta.style) || [];
+        const has = (...xs) => xs.some(x => st.includes(x));
+        if (has('miami-bass')) return 'trap';
+        if (has('latin', 'afro-cuban', 'reggae', 'dub')) return 'soft';
+        if (has('house', 'electro', 'dance', 'edm', 'drum-and-bass', 'jungle')) return '909';
+        return 'live'; // rock, funk, soul, hip-hop, breakbeat, basic, fills
+      };
+
+      class SampleDrums {
+        constructor(audioContext, buffers, kitId) {
+          this.context = audioContext;
+          this.buffers = buffers;
+          this.out = audioContext.createGain();
+          this.out.gain.value = KIT_MASTER;
+          this.out.connect(audioContext.destination);
+          this.nudge = KIT_NUDGE[kitId] || {};
+          this.openHat = null;
+        }
+        play(d, t) {
+          const buf = this.buffers[d];
+          if (!buf) return;
+          // A closed hat cuts off a ringing open hat, like a real one.
+          if (d === 'hat' && this.openHat) {
+            try { this.openHat.g.gain.setTargetAtTime(0, t, 0.01); this.openHat.s.stop(t + 0.1); } catch (e) {}
+            this.openHat = null;
+          }
+          const s = this.context.createBufferSource(), g = this.context.createGain();
+          g.gain.value = Math.pow(10, (KIT_DB[d] + (this.nudge[d] || 0)) / 20);
+          s.buffer = buf; s.connect(g); g.connect(this.out);
+          s.start(t);
+          if (d === 'open') this.openHat = { s, g };
+        }
+        scheduleKick(t) { this.play('kick', t); }
+        scheduleSnare(t) { this.play('snare', t); }
+        scheduleHat(t) { this.play('hat', t); }
+        scheduleOpenHat(t) { this.play('open', t); }
+      }
+      const makeKitPlayer = async (ctx, kitId) => {
+        const raw = await fetchKit(kitId);
+        const bufs = await Promise.all(raw.map(r => ctx.decodeAudioData(r.slice(0))));
+        return new SampleDrums(ctx, { kick: bufs[0], snare: bufs[1], hat: bufs[2], open: bufs[3] }, kitId);
+      };
+      let chosenKit = 'auto';
+
       let currentPlayingCardId = null;
       let currentPlaybackInterval = null;
       let currentAudioCtx = null;
@@ -2253,6 +2318,10 @@
               <option value="all">All Styles & Genres</option>
               <option value="favorites">⭐ Favorites Only</option>
             </select>
+            <select id="drumKitSelect" class="drum-filter" title="Which drum sounds play">
+              <option value="auto">Kit: Auto (fits the style)</option>
+              ${DRUM_KITS.map(([id, name]) => `<option value="${id}">Kit: ${name}</option>`).join('')}
+            </select>
           </div>
           <div class="drum-grid" id="drumGridContainer"></div>
         `;
@@ -2261,6 +2330,9 @@
         const searchInput = pipWindow.document.getElementById('drumSearch');
         const styleSelect = pipWindow.document.getElementById('drumStyleFilter');
         const gridContainer = pipWindow.document.getElementById('drumGridContainer');
+        const kitSelect = pipWindow.document.getElementById('drumKitSelect');
+        kitSelect.value = chosenKit;
+        kitSelect.addEventListener('change', () => { chosenKit = kitSelect.value; stopCurrentPlayback(); kitSelect.blur(); });
 
         let memFavs = [];
         const getFavorites = () => {
@@ -2412,10 +2484,17 @@
 
               const AudioContextClass = pipWindow.AudioContext || pipWindow.webkitAudioContext;
               currentAudioCtx = new AudioContextClass();
-              if (currentAudioCtx.state === 'suspended') {
-                await currentAudioCtx.resume();
+              const ctx = currentAudioCtx;
+              if (ctx.state === 'suspended') {
+                await ctx.resume();
               }
-              currentSynth = new DrumSynth(currentAudioCtx);
+              const kitId = chosenKit === 'auto' ? kitFor(pat) : chosenKit;
+              btn.textContent = "… Loading";
+              let kitPlayer = null;
+              try { kitPlayer = await makeKitPlayer(ctx, kitId); } catch (e) { console.warn('Drum kit did not load; using synth drums.', e); }
+              if (currentAudioCtx !== ctx || currentPlayingCardId !== cardId) return; // stopped while loading
+              btn.textContent = "⏹ Stop";
+              currentSynth = kitPlayer || new DrumSynth(ctx);
 
               const bpm = (pat.meta && pat.meta.bpmRange && pat.meta.bpmRange[0]) ? pat.meta.bpmRange[0] : 120;
               const stepTime = (60 / bpm) / (pat.stepsPerBeat || 4);
