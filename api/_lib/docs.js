@@ -3,9 +3,12 @@ import { SHORTCUT_TARGETS } from './checklist.js';
 
 export const SE_FOLDER_ID = '15pkshnr9luUQY9oZfpyxSZ4wI9oH4Bge';
 export const AMP_FOLDER_ID = '1EvIPUXvf5PiSenapOKapb_N8QWUDuxMp';
+export const SW_FOLDER_ID = '1wDXQwNnc1TaBdg_wJDnKHNNNlydhtOdb'; // Songwriting ("SW All Project Docs")
 
 const DOC_MIME = 'application/vnd.google-apps.document';
 const SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+const MAX_SUBFOLDERS = 30;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 
@@ -34,6 +37,7 @@ export const FALLBACK_SE = [
   docEntry('Project #14: Sampling Project', '1f2Hk8i1x72gy3cT_eEqcbuJApEpyiSK4')
 ];
 
+// No built-in backup list for Songwriting: if Drive is unreachable that dropdown is just empty.
 export const FALLBACK_AMP = [
   docEntry('Autodidact #1', '1K4co7I5S-zcpXhOtjO7Y0H3JW9lqnlkpenyIFn5HgHQ'),
   docEntry('Project #1: Partner Project & Logic Review', '118H-sHLE_Ezjn_rooh52rVnDZ6Kf_f7h0Wlioj24Wx4')
@@ -67,7 +71,7 @@ export function filesToDocs(files) {
   return docs.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' }));
 }
 
-export async function listFolderDocs(folderId, apiKey, fetchImpl = fetch) {
+async function listFolderFiles(folderId, apiKey, fetchImpl) {
   const files = [];
   let pageToken = '';
   for (let page = 0; page < 5; page++) {
@@ -90,20 +94,44 @@ export async function listFolderDocs(folderId, apiKey, fetchImpl = fetch) {
     pageToken = data.nextPageToken || '';
     if (!pageToken) break;
   }
+  return files;
+}
+
+/**
+ * Lists the Google Docs in a folder. With { recursive: true } it also looks inside
+ * subfolders (two levels deep, up to MAX_SUBFOLDERS of them) and merges everything into one list.
+ */
+export async function listFolderDocs(folderId, apiKey, fetchImpl = fetch, { recursive = false } = {}) {
+  const files = await listFolderFiles(folderId, apiKey, fetchImpl);
+  if (recursive) {
+    let queue = files.filter(f => f.mimeType === FOLDER_MIME).map(f => ({ id: f.id, depth: 1 }));
+    let visited = 0;
+    while (queue.length && visited < MAX_SUBFOLDERS) {
+      const batch = queue.splice(0, MAX_SUBFOLDERS - visited);
+      visited += batch.length;
+      const results = await Promise.all(batch.map(b => listFolderFiles(b.id, apiKey, fetchImpl).catch(() => [])));
+      results.forEach((sub, i) => {
+        files.push(...sub);
+        if (batch[i].depth < 2) {
+          queue.push(...sub.filter(f => f.mimeType === FOLDER_MIME).map(f => ({ id: f.id, depth: batch[i].depth + 1 })));
+        }
+      });
+    }
+  }
   return filesToDocs(files);
 }
 
 let cache = { at: 0, data: null };
 
-/** Returns { se, amp, cacheable }. Falls back to the built-in lists if Drive is unreachable. */
+/** Returns { se, amp, sw, cacheable }. Falls back to the built-in lists if Drive is unreachable. */
 export async function getDocLists(apiKey, { fetchImpl = fetch, now = Date.now() } = {}) {
-  if (!apiKey) return { se: FALLBACK_SE, amp: FALLBACK_AMP, cacheable: false };
+  if (!apiKey) return { se: FALLBACK_SE, amp: FALLBACK_AMP, sw: [], cacheable: false };
   if (cache.data && now - cache.at < CACHE_TTL_MS) return { ...cache.data, cacheable: true };
 
   let failed = false;
-  const load = async (folderId, fallback) => {
+  const load = async (folderId, fallback, opts) => {
     try {
-      const docs = await listFolderDocs(folderId, apiKey, fetchImpl);
+      const docs = await listFolderDocs(folderId, apiKey, fetchImpl, opts);
       if (docs.length > 0) return docs;
     } catch (e) {
       console.error('Drive folder fetch failed:', e.message);
@@ -112,9 +140,14 @@ export async function getDocLists(apiKey, { fetchImpl = fetch, now = Date.now() 
     return fallback;
   };
 
-  const [se, amp] = await Promise.all([load(SE_FOLDER_ID, FALLBACK_SE), load(AMP_FOLDER_ID, FALLBACK_AMP)]);
-  if (!failed) cache = { at: now, data: { se, amp } };
-  return { se, amp, cacheable: !failed };
+  const [se, amp, sw] = await Promise.all([
+    load(SE_FOLDER_ID, FALLBACK_SE),
+    load(AMP_FOLDER_ID, FALLBACK_AMP),
+    load(SW_FOLDER_ID, [], { recursive: true })
+  ]);
+  const result = { se, amp, sw };
+  if (!failed) cache = { at: now, data: result };
+  return { ...result, cacheable: !failed };
 }
 
 export function resetDocCache() {

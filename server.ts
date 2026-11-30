@@ -21,12 +21,12 @@ async function startServer() {
 
   app.get('/api/get-docs', async (req, res) => {
     try {
-      const { se, amp, cacheable } = await getDocLists(driveKey());
+      const { se, amp, sw, cacheable } = await getDocLists(driveKey());
       if (cacheable) res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-      res.json({ se, amp });
+      res.json({ se, amp, sw });
     } catch (err: any) {
       console.error('Error fetching drive docs (falling back):', err.message);
-      res.json({ se: FALLBACK_SE, amp: FALLBACK_AMP });
+      res.json({ se: FALLBACK_SE, amp: FALLBACK_AMP, sw: [] });
     }
   });
 

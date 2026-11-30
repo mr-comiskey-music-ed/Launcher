@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filesToDocs, getDocLists, resetDocCache, FALLBACK_SE, FALLBACK_AMP } from '../api/_lib/docs.js';
+import { filesToDocs, getDocLists, listFolderDocs, resetDocCache, FALLBACK_SE, FALLBACK_AMP, SW_FOLDER_ID } from '../api/_lib/docs.js';
 
 const DOC = 'application/vnd.google-apps.document';
 const SHORT = 'application/vnd.google-apps.shortcut';
@@ -35,20 +35,21 @@ function driveFetch(calls) {
   };
 }
 
-test('getDocLists makes ONE Drive call per folder and caches the result', async () => {
+test('getDocLists makes ONE Drive call per folder (no subfolders) and caches the result', async () => {
   resetDocCache();
   const calls = [];
   const a = await getDocLists('key', { fetchImpl: driveFetch(calls), now: 1000 });
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   assert.equal(a.cacheable, true);
+  assert.equal(a.sw.length, 1);
   assert.ok(calls.every(u => u.includes('shortcutDetails') && !u.includes('/files/X')));
 
   const b = await getDocLists('key', { fetchImpl: driveFetch(calls), now: 2000 });
-  assert.equal(calls.length, 2, 'second call served from cache');
+  assert.equal(calls.length, 3, 'second call served from cache');
   assert.deepEqual(b.se, a.se);
 
   await getDocLists('key', { fetchImpl: driveFetch(calls), now: 1000 + 6 * 60 * 1000 });
-  assert.equal(calls.length, 4, 'cache expires after 5 minutes');
+  assert.equal(calls.length, 6, 'cache expires after 5 minutes');
 });
 
 test('getDocLists falls back (and does not cache) when Drive fails or has no key', async () => {
@@ -57,11 +58,12 @@ test('getDocLists falls back (and does not cache) when Drive fails or has no key
   const out = await getDocLists('key', { fetchImpl: failing, now: 1 });
   assert.deepEqual(out.se, FALLBACK_SE);
   assert.deepEqual(out.amp, FALLBACK_AMP);
+  assert.deepEqual(out.sw, []);
   assert.equal(out.cacheable, false);
 
   const calls = [];
   const next = await getDocLists('key', { fetchImpl: driveFetch(calls), now: 2 });
-  assert.equal(calls.length, 2, 'the failure was not cached');
+  assert.equal(calls.length, 3, 'the failure was not cached');
   assert.equal(next.cacheable, true);
 
   resetDocCache();
@@ -74,4 +76,23 @@ test('fallback lists only contain valid-looking docs.google.com links', () => {
     assert.match(d.id, /^[A-Za-z0-9_-]{20,}$/);
     assert.equal(d.webViewLink, `https://docs.google.com/document/d/${d.id}/view`);
   }
+});
+
+test('Songwriting folder looks inside subfolders (two levels) and merges them', async () => {
+  const FOLDER = 'application/vnd.google-apps.folder';
+  const tree = {
+    ROOT: [{ id: 'A1', name: 'Top Doc', mimeType: DOC }, { id: 'F1', name: 'SE', mimeType: FOLDER }],
+    F1: [{ id: 'B1', name: 'Project #2', mimeType: DOC }, { id: 'F2', name: 'Old', mimeType: FOLDER }],
+    F2: [{ id: 'C1', name: 'Project #10', mimeType: DOC }, { id: 'F3', name: 'Too deep', mimeType: FOLDER }],
+    F3: [{ id: 'D1', name: 'Hidden', mimeType: DOC }]
+  };
+  const fetchImpl = async (url) => {
+    const id = new URL(url).searchParams.get('q').match(/'([^']+)' in parents/)[1];
+    return { ok: true, json: async () => ({ files: tree[id] || [] }) };
+  };
+  const docs = await listFolderDocs('ROOT', 'k', fetchImpl, { recursive: true });
+  assert.deepEqual(docs.map(d => d.title), ['Project #2', 'Project #10', 'Top Doc']);
+  const flat = await listFolderDocs('ROOT', 'k', fetchImpl);
+  assert.deepEqual(flat.map(d => d.title), ['Top Doc']);
+  assert.equal(SW_FOLDER_ID, '1wDXQwNnc1TaBdg_wJDnKHNNNlydhtOdb');
 });

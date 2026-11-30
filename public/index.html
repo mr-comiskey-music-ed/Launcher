@@ -234,6 +234,13 @@
     </select>
   </div>
 
+  <div class="select-group">
+    <label>✍️ Songwriting</label>
+    <select id="swSelect">
+      <option value="">-- Loading Folder Projects... --</option>
+    </select>
+  </div>
+
   <div class="divider"><span>OR</span></div>
 
   <div class="select-group">
@@ -251,6 +258,8 @@
 <script>
   const seSelect = document.getElementById('seSelect');
   const ampSelect = document.getElementById('ampSelect');
+  const swSelect = document.getElementById('swSelect');
+  const projectSelects = [seSelect, ampSelect, swSelect];
   const docInput = document.getElementById('docInput');
 
   // --- Safety helpers: anything that comes from a Google Doc, a link, or the AI is treated as untrusted text ---
@@ -344,37 +353,30 @@
       
       populateSelect(seSelect, data.se || FALLBACK_SE, '-- Choose Sound Engineering Project --');
       populateSelect(ampSelect, data.amp || FALLBACK_AMP, '-- Choose AMP Project --');
+      populateSelect(swSelect, data.sw && data.sw.length ? data.sw : [], data.sw && data.sw.length ? '-- Choose Songwriting Project --' : '-- Songwriting projects unavailable --');
     } catch (e) {
       console.warn('Dynamic Drive fetch failed, using fallback lists.', e);
       populateSelect(seSelect, FALLBACK_SE, '-- Choose Sound Engineering Project --');
       populateSelect(ampSelect, FALLBACK_AMP, '-- Choose AMP Project --');
+      populateSelect(swSelect, [], '-- Songwriting projects unavailable --');
     }
   }
 
   loadDriveDocs();
 
-  // Populate docInput when dropdown selected, clear mutual dropdown
-  seSelect.addEventListener('change', () => { 
-    if(seSelect.value) { 
-      ampSelect.value = ''; 
-      docInput.value = seSelect.value; 
-    } else {
-      docInput.value = '';
-    }
+  // Populate docInput when a dropdown is picked, and clear the other dropdowns
+  projectSelects.forEach(sel => {
+    sel.addEventListener('change', () => {
+      if (sel.value) {
+        projectSelects.forEach(other => { if (other !== sel) other.value = ''; });
+        docInput.value = sel.value;
+      } else {
+        docInput.value = '';
+      }
+    });
   });
-  ampSelect.addEventListener('change', () => { 
-    if(ampSelect.value) { 
-      seSelect.value = ''; 
-      docInput.value = ampSelect.value; 
-    } else {
-      docInput.value = '';
-    }
-  });
-  docInput.addEventListener('input', () => { 
-    if(docInput.value) { 
-      seSelect.value = ''; 
-      ampSelect.value = ''; 
-    } 
+  docInput.addEventListener('input', () => {
+    if (docInput.value) projectSelects.forEach(sel => { sel.value = ''; });
   });
 
   // Shortcuts Data
@@ -3023,7 +3025,7 @@
   }
 
   document.getElementById('floatBtn').addEventListener('click', () => {
-    let selectedDocId = seSelect.value || ampSelect.value || docInput.value.trim();
+    let selectedDocId = seSelect.value || ampSelect.value || swSelect.value || docInput.value.trim();
     if (!selectedDocId) {
       alert('Please select a project from a dropdown or paste a link.');
       return;
@@ -3039,8 +3041,7 @@
     const docParam = params.get('doc');
     if (docParam) {
       docInput.value = docParam.trim().slice(0, 500);
-      seSelect.value = '';
-      ampSelect.value = '';
+      projectSelects.forEach(sel => { sel.value = ''; });
       const hint = document.getElementById('deepLinkHint');
       if (hint) hint.style.display = 'block';
       document.getElementById('floatBtn').focus();
