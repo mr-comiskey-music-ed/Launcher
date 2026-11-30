@@ -1,7 +1,7 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
-import { getDocLists, fallbackAll, FALLBACK_SE, FALLBACK_AMP } from './api/_lib/docs.js';
+import { getDocLists, FALLBACK_SE, FALLBACK_AMP } from './api/_lib/docs.js';
 import { fetchChecklist } from './api/_lib/checklist.js';
 import { handleChat } from './api/_lib/chat.js';
 import path from 'path';
@@ -21,12 +21,12 @@ async function startServer() {
 
   app.get('/api/get-docs', async (req, res) => {
     try {
-      const { se, amp, all, cacheable } = await getDocLists(driveKey());
+      const { se, amp, sw, cacheable } = await getDocLists(driveKey());
       if (cacheable) res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-      res.json({ se, amp, all });
+      res.json({ se, amp, sw });
     } catch (err: any) {
       console.error('Error fetching drive docs (falling back):', err.message);
-      res.json({ se: FALLBACK_SE, amp: FALLBACK_AMP, all: fallbackAll() });
+      res.json({ se: FALLBACK_SE, amp: FALLBACK_AMP, sw: [] });
     }
   });
 

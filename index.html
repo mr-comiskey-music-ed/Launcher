@@ -235,8 +235,8 @@
   </div>
 
   <div class="select-group">
-    <label>📁 All Project Docs</label>
-    <select id="allSelect">
+    <label>✍️ Songwriting</label>
+    <select id="swSelect">
       <option value="">-- Loading Folder Projects... --</option>
     </select>
   </div>
@@ -258,8 +258,8 @@
 <script>
   const seSelect = document.getElementById('seSelect');
   const ampSelect = document.getElementById('ampSelect');
-  const allSelect = document.getElementById('allSelect');
-  const projectSelects = [seSelect, ampSelect, allSelect];
+  const swSelect = document.getElementById('swSelect');
+  const projectSelects = [seSelect, ampSelect, swSelect];
   const docInput = document.getElementById('docInput');
 
   // --- Safety helpers: anything that comes from a Google Doc, a link, or the AI is treated as untrusted text ---
@@ -353,19 +353,13 @@
       
       populateSelect(seSelect, data.se || FALLBACK_SE, '-- Choose Sound Engineering Project --');
       populateSelect(ampSelect, data.amp || FALLBACK_AMP, '-- Choose AMP Project --');
-      populateSelect(allSelect, data.all || fallbackAllDocs(), '-- Choose Any Project --');
+      populateSelect(swSelect, data.sw && data.sw.length ? data.sw : [], data.sw && data.sw.length ? '-- Choose Songwriting Project --' : '-- Songwriting projects unavailable --');
     } catch (e) {
       console.warn('Dynamic Drive fetch failed, using fallback lists.', e);
       populateSelect(seSelect, FALLBACK_SE, '-- Choose Sound Engineering Project --');
       populateSelect(ampSelect, FALLBACK_AMP, '-- Choose AMP Project --');
-      populateSelect(allSelect, fallbackAllDocs(), '-- Choose Any Project --');
+      populateSelect(swSelect, [], '-- Songwriting projects unavailable --');
     }
-  }
-
-  // Backup for All Project Docs if Drive can't be reached: every SE and AMP doc, alphabetized.
-  function fallbackAllDocs() {
-    return [...FALLBACK_SE, ...FALLBACK_AMP]
-      .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' }));
   }
 
   loadDriveDocs();
@@ -3028,7 +3022,7 @@
   }
 
   document.getElementById('floatBtn').addEventListener('click', () => {
-    let selectedDocId = seSelect.value || ampSelect.value || allSelect.value || docInput.value.trim();
+    let selectedDocId = seSelect.value || ampSelect.value || swSelect.value || docInput.value.trim();
     if (!selectedDocId) {
       alert('Please select a project from a dropdown or paste a link.');
       return;

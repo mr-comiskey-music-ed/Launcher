@@ -3,7 +3,7 @@ import { SHORTCUT_TARGETS } from './checklist.js';
 
 export const SE_FOLDER_ID = '15pkshnr9luUQY9oZfpyxSZ4wI9oH4Bge';
 export const AMP_FOLDER_ID = '1EvIPUXvf5PiSenapOKapb_N8QWUDuxMp';
-export const ALL_FOLDER_ID = '1wDXQwNnc1TaBdg_wJDnKHNNNlydhtOdb'; // "All Project Docs"
+export const SW_FOLDER_ID = '1wDXQwNnc1TaBdg_wJDnKHNNNlydhtOdb'; // Songwriting ("SW All Project Docs")
 
 const DOC_MIME = 'application/vnd.google-apps.document';
 const SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
@@ -37,7 +37,7 @@ export const FALLBACK_SE = [
   docEntry('Project #14: Sampling Project', '1f2Hk8i1x72gy3cT_eEqcbuJApEpyiSK4')
 ];
 
-// No built-in backup list for All Project Docs: if Drive is unreachable it falls back to SE + AMP combined.
+// No built-in backup list for Songwriting: if Drive is unreachable that dropdown is just empty.
 export const FALLBACK_AMP = [
   docEntry('Autodidact #1', '1K4co7I5S-zcpXhOtjO7Y0H3JW9lqnlkpenyIFn5HgHQ'),
   docEntry('Project #1: Partner Project & Logic Review', '118H-sHLE_Ezjn_rooh52rVnDZ6Kf_f7h0Wlioj24Wx4')
@@ -123,9 +123,9 @@ export async function listFolderDocs(folderId, apiKey, fetchImpl = fetch, { recu
 
 let cache = { at: 0, data: null };
 
-/** Returns { se, amp, all, cacheable }. Falls back to the built-in lists if Drive is unreachable. */
+/** Returns { se, amp, sw, cacheable }. Falls back to the built-in lists if Drive is unreachable. */
 export async function getDocLists(apiKey, { fetchImpl = fetch, now = Date.now() } = {}) {
-  if (!apiKey) return { se: FALLBACK_SE, amp: FALLBACK_AMP, all: fallbackAll(), cacheable: false };
+  if (!apiKey) return { se: FALLBACK_SE, amp: FALLBACK_AMP, sw: [], cacheable: false };
   if (cache.data && now - cache.at < CACHE_TTL_MS) return { ...cache.data, cacheable: true };
 
   let failed = false;
@@ -140,19 +140,14 @@ export async function getDocLists(apiKey, { fetchImpl = fetch, now = Date.now() 
     return fallback;
   };
 
-  const [se, amp, all] = await Promise.all([
+  const [se, amp, sw] = await Promise.all([
     load(SE_FOLDER_ID, FALLBACK_SE),
     load(AMP_FOLDER_ID, FALLBACK_AMP),
-    load(ALL_FOLDER_ID, null, { recursive: true })
+    load(SW_FOLDER_ID, [], { recursive: true })
   ]);
-  const result = { se, amp, all: all || fallbackAll(se, amp) };
+  const result = { se, amp, sw };
   if (!failed) cache = { at: now, data: result };
   return { ...result, cacheable: !failed };
-}
-
-/** Backup for the All Project Docs list: every SE and AMP doc in one alphabetized list. */
-export function fallbackAll(se = FALLBACK_SE, amp = FALLBACK_AMP) {
-  return filesToDocs([...se, ...amp].map(d => ({ id: d.id, name: d.title, mimeType: DOC_MIME })));
 }
 
 export function resetDocCache() {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filesToDocs, getDocLists, listFolderDocs, fallbackAll, resetDocCache, FALLBACK_SE, FALLBACK_AMP, ALL_FOLDER_ID } from '../api/_lib/docs.js';
+import { filesToDocs, getDocLists, listFolderDocs, resetDocCache, FALLBACK_SE, FALLBACK_AMP, SW_FOLDER_ID } from '../api/_lib/docs.js';
 
 const DOC = 'application/vnd.google-apps.document';
 const SHORT = 'application/vnd.google-apps.shortcut';
@@ -41,7 +41,7 @@ test('getDocLists makes ONE Drive call per folder (no subfolders) and caches the
   const a = await getDocLists('key', { fetchImpl: driveFetch(calls), now: 1000 });
   assert.equal(calls.length, 3);
   assert.equal(a.cacheable, true);
-  assert.equal(a.all.length, 1);
+  assert.equal(a.sw.length, 1);
   assert.ok(calls.every(u => u.includes('shortcutDetails') && !u.includes('/files/X')));
 
   const b = await getDocLists('key', { fetchImpl: driveFetch(calls), now: 2000 });
@@ -58,7 +58,7 @@ test('getDocLists falls back (and does not cache) when Drive fails or has no key
   const out = await getDocLists('key', { fetchImpl: failing, now: 1 });
   assert.deepEqual(out.se, FALLBACK_SE);
   assert.deepEqual(out.amp, FALLBACK_AMP);
-  assert.equal(out.all.length, FALLBACK_SE.length + FALLBACK_AMP.length);
+  assert.deepEqual(out.sw, []);
   assert.equal(out.cacheable, false);
 
   const calls = [];
@@ -78,7 +78,7 @@ test('fallback lists only contain valid-looking docs.google.com links', () => {
   }
 });
 
-test('All Project Docs looks inside subfolders (two levels) and merges them', async () => {
+test('Songwriting folder looks inside subfolders (two levels) and merges them', async () => {
   const FOLDER = 'application/vnd.google-apps.folder';
   const tree = {
     ROOT: [{ id: 'A1', name: 'Top Doc', mimeType: DOC }, { id: 'F1', name: 'SE', mimeType: FOLDER }],
@@ -94,11 +94,5 @@ test('All Project Docs looks inside subfolders (two levels) and merges them', as
   assert.deepEqual(docs.map(d => d.title), ['Project #2', 'Project #10', 'Top Doc']);
   const flat = await listFolderDocs('ROOT', 'k', fetchImpl);
   assert.deepEqual(flat.map(d => d.title), ['Top Doc']);
-  assert.equal(ALL_FOLDER_ID, '1wDXQwNnc1TaBdg_wJDnKHNNNlydhtOdb');
-});
-
-test('fallbackAll is SE + AMP, alphabetized', () => {
-  const all = fallbackAll();
-  assert.equal(all.length, FALLBACK_SE.length + FALLBACK_AMP.length);
-  assert.equal(all[0].title, 'Autodidact #1');
+  assert.equal(SW_FOLDER_ID, '1wDXQwNnc1TaBdg_wJDnKHNNNlydhtOdb');
 });
