@@ -30,10 +30,19 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Claude's Google Drive connection is the owner's personal account, not CPS, so Claude usually can't see these folders.
 
 ## Behaviors worth knowing
-- Checklist: the doc's checklist goes at the bottom of the doc. Checked items slide to the bottom.
-  It starts at a "Checklist" heading, or at a line that begins with "Your", contains "must", and ends with a colon
-  (e.g. "Your final result must address these problems:"). Short forms like "Your Song must" work without the colon.
-  It ends at the next heading or the first blank line. Rules live in `parseChecklist` in `api/_lib/checklist.js`.
+- Checklist (the rules live in `parseChecklist` in `api/_lib/checklist.js`; tests in `tests/checklist.test.mjs`):
+  - Put it at the bottom of the assignment doc. Launcher reads the doc's plain text, not its formatting.
+  - **Where it starts:** a "Checklist" heading or a line ending in a colon that contains "checklist", OR a lead-in line that
+    begins with "Your", contains "must", and ends with a colon (e.g. "Your final result must address these problems:").
+    The short forms "Your Song must" and "Your Beat must include" also work without the colon. A normal sentence such as
+    "Your project must be turned in on time." has no trailing colon, so it does not start a checklist.
+  - **Where it ends:** at the next heading, or at the first blank line after at least one item. Blank lines before the first
+    item are ignored. Several lead-ins in one doc are merged into one list.
+  - **What counts as an item:** if any line has a real checkbox marker (☐ ☑ ☒ [ ] [x]), only marked lines count. Otherwise every
+    line in the section counts, with bullets stripped. The lead-in line itself, "Checklist" lines, share-instruction lines,
+    and Google's published-page footer are skipped. Duplicates are removed, and there is a cap of 100 items.
+  - Checked items slide to the bottom in the floating window. The AI helper also sees the checklist and nudges when it's complete.
+  - If you change these rules, add a test in `tests/checklist.test.mjs` for both a line that should trigger and one that shouldn't.
 - Zoom (1x / 1.5x / 2x) uses CSS `zoom` on the doc iframe. Don't switch back to `transform: scale`, which made the
   Google Doc blurry on Chromebooks.
 - Focus / Tools button hides the tool row; the gold Checklist button always stays visible.
