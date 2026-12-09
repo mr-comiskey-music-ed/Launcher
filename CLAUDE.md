@@ -31,6 +31,9 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 
 ## Behaviors worth knowing
 - Checklist: the doc's checklist goes at the bottom of the doc. Checked items slide to the bottom.
+  It starts at a "Checklist" heading, or at a line that begins with "Your", contains "must", and ends with a colon
+  (e.g. "Your final result must address these problems:"). Short forms like "Your Song must" work without the colon.
+  It ends at the next heading or the first blank line. Rules live in `parseChecklist` in `api/_lib/checklist.js`.
 - Zoom (1x / 1.5x / 2x) uses CSS `zoom` on the doc iframe. Don't switch back to `transform: scale`, which made the
   Google Doc blurry on Chromebooks.
 - Focus / Tools button hides the tool row; the gold Checklist button always stays visible.

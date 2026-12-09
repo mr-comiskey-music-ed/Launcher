@@ -155,14 +155,14 @@ test('whitespace-only and non-breaking-space lines count as blank', () => {
 });
 
 test('"Your ____ must:" opens the checklist, and the lead-in line is not an item', () => {
-  for (const lead of ['Your Project must:', 'Your drum loop track must:', 'Your Song must', 'Your beat MUST:', '# Your Beat must:', 'your project must :', 'Your Project must include:', 'Your Song must include', 'Your Beat must also include:', 'Your Track must have:', 'Your drum loop must at least include:']) {
+  for (const lead of ['Your Project must:', 'Your drum loop track must:', 'Your Song must', 'Your beat MUST:', '# Your Beat must:', 'your project must :', 'Your Project must include:', 'Your Song must include', 'Your Beat must also include:', 'Your Track must have:', 'Your drum loop must at least include:', 'Your final result must address these problems:', 'Your mix must meet ALL of these goals:', 'Your final bounce must be able to do the following things :', '## Your song must satisfy these requirements:']) {
     const text = ['Welcome!', '', lead, 'Have a kick', 'Have a snare', '', 'Grading: ' + GRADE_PARAGRAPH].join('\n');
     assert.deepEqual(parseChecklist(text), ['Have a kick', 'Have a snare'], `lead-in: ${lead}`);
   }
 });
 
 test('other "must" sentences do not open a checklist', () => {
-  for (const line of ['You must:', 'Your work is due Friday.', 'Students must: bring headphones', 'Your project must be turned in on time. Really.', 'Your project must include a kick drum and a snare.', 'You must include:']) {
+  for (const line of ['You must:', 'Your work is due Friday.', 'Students must: bring headphones', 'Your project must be turned in on time. Really.', 'Your project must include a kick drum and a snare.', 'You must include:', 'Your final result must address these problems.', 'Your final result must address these problems', 'Your mix is great: it must be loud', 'Make sure your mix must:']) {
     assert.deepEqual(parseChecklist([line, 'Some line', 'Another line'].join('\n')), [], line);
   }
 });
@@ -206,4 +206,10 @@ test('detectDaw: logic when it dominates', () => {
 test('detectDaw: a single soundtrap mention is not enough; none gives null', () => {
   assert.equal(detectDaw('Export from Soundtrap once.'), null);
   assert.equal(detectDaw('Write a melody.'), null);
+});
+
+test('real example: "Your final result must address these problems:" with a long last item', () => {
+  const text = ['Your final result must address these problems:', '', '☐ Vocal Gain (see below how to adjust gain)', '☐ A Guit Hum + Noise (EQ & Noise Gate)', '☐ Bad Ss (De-Esser, see below)', '☐ To turn it in, submit an mp3 bounce (⌘+A to select all, ⌘+B to bounce) as well as a screenshot of your Mix window (⌘+Shift+3), which will pop up in your computer’s Desktop folder', '', 'Notes'].join('\n');
+  assert.equal(parseChecklist(text).length, 4);
+  assert.equal(parseChecklist(text)[0], 'Vocal Gain (see below how to adjust gain)');
 });

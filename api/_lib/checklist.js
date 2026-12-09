@@ -80,9 +80,14 @@ export function htmlToText(html) {
 const MARKER_RE = /^[\s\-•*]*(?:\[[\s ]*[xX]?[\s ]*\]|[☐☑☒])\s*(.*)$/;
 const FOOTER_RE = /^(published using google docs|learn more|report abuse|updated automatically every \d+ minutes)$/i;
 
-// Lines that open the checklist, besides a "Checklist" heading:
-//   "Your Project must:", "Your drum track must include:", "Your Beat must" ...
-const MUST_RE = /^your\b.{0,80}?\bmust(?:\s+(?:also\s+|at least\s+)?(?:include|have|contain|do))?\s*:?\s*$/i;
+// Lines that open the checklist, besides a "Checklist" heading. Two shapes:
+//   1. Short form, colon optional:  "Your Project must:", "Your Beat must include", "Your Song must"
+//   2. Anything else that starts with "Your", has "must" in it, and ENDS WITH A COLON:
+//        "Your final result must address these problems:", "Your mix must meet all of these goals:"
+// A normal sentence ("Your project must be turned in on time.") has no trailing colon, so it never opens one.
+const MUST_SHORT_RE = /^your\b.{0,80}?\bmust(?:\s+(?:also\s+|at least\s+)?(?:include|have|contain|do))?\s*:?\s*$/i;
+const MUST_COLON_RE = /^your\b[^:]{0,150}?\bmust\b[^:]{0,150}:\s*$/i;
+const isMustLine = line => MUST_SHORT_RE.test(line) || MUST_COLON_RE.test(line);
 
 /**
  * Finds the checklist section and returns its items.
@@ -123,7 +128,7 @@ export function parseChecklist(textContent) {
 
     const opensSection =
       (lower.includes('checklist') && (isHeading || lower === 'checklist' || lower.endsWith(':'))) ||
-      MUST_RE.test(plain);
+      isMustLine(plain);
     if (opensSection) {
       inSection = true;
       sectionLines = 0;
