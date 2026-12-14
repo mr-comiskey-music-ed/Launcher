@@ -4,15 +4,16 @@ Ideas and features that are planned but not built yet. Newest at the top.
 
 ---
 
-## "Stuck? Draw a card" (Wild Cards)
+## Wild Cards ("Draw a card")
 
-**Status:** Idea, saved for later. Don't build it yet. It depends on another app that isn't built yet, so wait until we
-know what this feature should reference.
+**Status:** Idea, saved for later. Don't build it yet. It's based on **CueCard**, which isn't built yet, so wait
+until CueCard exists to see what this feature should borrow from it.
 
 **Goal:** help students get out of a creative rut on a project without changing what the assignment requires.
 
 ### How it works
-- A **"Stuck? Draw a card"** button in the floating window deals 2–3 cards. Students can **lock** any card and **reroll** the rest.
+- A new **tool button in the top tool row** of the floating window (next to Mix Tips, FX, Chords, and the rest)
+  deals 2–3 cards. Like the other tools, it hides when the student uses Focus. Students can **lock** any card and **reroll** the rest.
 - The AI writes the cards from the open project doc and its checklist (Launcher already reads both).
 - Cards only shape **creative choices**: sounds, sources, feel, structure, a twist. They never remove, replace, or
   contradict a checklist item or requirement.
@@ -24,6 +25,11 @@ know what this feature should reference.
   - school-appropriate
   - doable in the class's DAW (Logic or Soundtrap, whichever the doc names)
   - a little playful
+
+### Button name
+- Avoid "Stuck?" in the label. Students could read it as "I'm stuck on something technical," which is the AI helper's
+  job. The name should say "creative idea," not "help." Something like "🃏 Wild Card" or "Draw a card"; pick the
+  final wording when building.
 
 ### When it shows up
 - The AI decides whether the project has enough creative wiggle room. If the doc is mostly step-by-step with little
@@ -40,8 +46,8 @@ know what this feature should reference.
   `Wild Cards: on` or `Wild Cards: off` to the doc.
 
 ### Look
-- Match **CueCard**: Barlow font, and cards that flip or deal in.
-- Chalkboard look in dark mode, whiteboard look in light mode.
+- Match the **current Launcher look** (its colors and Cabin font). No separate dark/light, chalkboard, or whiteboard themes.
+- Cards can still flip or deal in, CueCard-style, if it stays light on Chromebooks.
 
 ### Constraints
 - No student data, and nothing saved anywhere.
@@ -49,13 +55,8 @@ know what this feature should reference.
 - Use Oxford commas in all UI text (e.g. "sounds, sources, and feel").
 
 ### Open questions to settle before building
-- [ ] Is CueCard the app this is based on? What should Wild Cards reference from it besides the look?
-- [ ] Launcher uses the Cabin font everywhere else. Should Barlow be used only on the cards, or for the whole
-      Wild Cards panel?
-- [ ] Launcher doesn't follow the computer's dark/light setting today. What should pick chalkboard vs whiteboard:
-      the Chromebook's own setting, or a toggle?
-- [ ] Where does the button sit? (The Focus / Tools button hides the tool row; should Wild Cards hide with it, or stay
-      visible like the gold Checklist button?)
+- [ ] Once CueCard exists: what should Wild Cards borrow from it (card wording style, deck ideas, the flip animation)?
+- [ ] Final button name (see "Button name" above).
 - [ ] Should the AI helper know which cards the student drew, so it can help with them?
 
 ### Notes for whoever builds it (Claude)
