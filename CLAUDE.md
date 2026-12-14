@@ -52,3 +52,14 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Tests: `npm test` (node unit tests in `tests/`). Run them before pushing.
 - Usually: branch → PR → Vercel preview → owner tries it → merge when he says so. Small, obvious fixes can go straight to `main` if he says so.
 - He's wary of shipping while students are using the app; merging after class ends is preferred for bigger changes.
+
+## Testing notes
+- Only the unit tests in `tests/` are in the repo. The browser (Playwright) checks used in earlier sessions were throwaway
+  scripts that stubbed `documentPictureInPicture` and mocked Google and Gemini. They were not saved, so write a new one if needed.
+- Claude can't open the Vercel preview or live site from a cloud session, and has never seen the app run against a real
+  Google Doc or real Gemini. The owner is the real tester. Say plainly what was and wasn't verified.
+
+## Open follow-ups (as of December 2026)
+- Check that the ✍️ Songwriting dropdown lists docs on the live site. If it says "unavailable," the Drive folder isn't shared as "Anyone with the link can view."
+- Check the "Your ... must ...:" checklist rule on a real assignment doc (the mixing project: "Your final result must address these problems:").
+- Google Classroom link preview may still show a globe instead of the rocket icon (Google caches icons for days or weeks). If it persists after a couple of weeks, look at whether anything blocks Google from fetching `/favicon.ico`.
