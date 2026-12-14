@@ -59,8 +59,19 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Claude can't open the Vercel preview or live site from a cloud session, and has never seen the app run against a real
   Google Doc or real Gemini. The owner is the real tester. Say plainly what was and wasn't verified.
 
-## Planned features
-- See `TODO.md`. "Stuck? Draw a card" (Wild Cards) is written up there but on hold until the app it's based on exists.
+## Planned features (not built yet; full write-up and open questions in `TODO.md`)
+- **"Stuck? Draw a card" (Wild Cards).** On hold until the app it's based on exists. Don't build it until he says so.
+  - A button in the floating window deals 2–3 AI-written cards from the open doc and its checklist. Students can lock
+    cards and reroll the rest. Cards shape only creative choices (sounds, sources, feel, structure, a twist) and must never
+    remove, replace, or contradict a requirement. One sentence each, specific, school-appropriate, doable in the doc's DAW,
+    and a little playful.
+  - The AI hides the button when a doc has little creative choice. A doc line `Wild Cards: off` or `Wild Cards: on`
+    always overrides it (check that line in plain code, with tests).
+  - Teacher preview happens in a Claude session, not in the app: he gives Claude a doc, and Claude shows a sample hand and
+    the on/off decision with a reason, so he can decide whether to add an override line.
+  - Look: match CueCard (Barlow font, cards that flip or deal in, chalkboard in dark mode, whiteboard in light mode).
+  - No student data, nothing saved (locked cards live in memory only), lightweight for Chromebooks, and Oxford commas in
+    all UI text.
 
 ## Open follow-ups (as of December 2026)
 - Check that the ✍️ Songwriting dropdown lists docs on the live site. If it says "unavailable," the Drive folder isn't shared as "Anyone with the link can view."

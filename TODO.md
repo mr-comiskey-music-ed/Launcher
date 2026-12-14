@@ -33,15 +33,29 @@ know what this feature should reference.
   - `Wild Cards: on` always shows it.
 
 ### Teacher preview
-- A way for me to open a doc and see a sample h… *(the note got cut off here; finish this part)*
+- A way for me to open a doc and see a sample hand of cards plus the AI's on/off decision, so I can check its flavor
+  and add an override line if needed.
+- This doesn't need to be part of the app. It can be done in a Claude session and checked there before deploying:
+  I give Claude a doc, Claude shows a sample hand and the on/off decision (and why), and I decide whether to add
+  `Wild Cards: on` or `Wild Cards: off` to the doc.
+
+### Look
+- Match **CueCard**: Barlow font, and cards that flip or deal in.
+- Chalkboard look in dark mode, whiteboard look in light mode.
+
+### Constraints
+- No student data, and nothing saved anywhere.
+- Lightweight for Chromebooks (keep the animations simple and cheap).
+- Use Oxford commas in all UI text (e.g. "sounds, sources, and feel").
 
 ### Open questions to settle before building
-- [ ] What is the other app this is based on, and what should Wild Cards reference from it?
-- [ ] Finish the "Teacher preview" description above.
+- [ ] Is CueCard the app this is based on? What should Wild Cards reference from it besides the look?
+- [ ] Launcher uses the Cabin font everywhere else. Should Barlow be used only on the cards, or for the whole
+      Wild Cards panel?
+- [ ] Launcher doesn't follow the computer's dark/light setting today. What should pick chalkboard vs whiteboard:
+      the Chromebook's own setting, or a toggle?
 - [ ] Where does the button sit? (The Focus / Tools button hides the tool row; should Wild Cards hide with it, or stay
       visible like the gold Checklist button?)
-- [ ] Should locked cards be remembered if the student closes and reopens the window? (Only in the student's own
-      browser storage. Nothing may be saved on a server.)
 - [ ] Should the AI helper know which cards the student drew, so it can help with them?
 
 ### Notes for whoever builds it (Claude)
@@ -51,4 +65,6 @@ know what this feature should reference.
 - The `Wild Cards: on/off` check should be plain code, not the AI, so the teacher override always works. Add tests in
   `tests/` for both `on` and `off`, and for a doc with neither line.
 - The "enough wiggle room?" decision can come back in the same AI call that writes the cards, so it's one request.
+- "Nothing saved" means locked cards live only in memory: closing the window clears them. No `localStorage` for this.
+- Use CSS transforms for the flip/deal animation, and respect `prefers-reduced-motion`.
 - Keep `index.html` and `public/index.html` in sync.
