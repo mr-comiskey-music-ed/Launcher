@@ -59,6 +59,9 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Claude can't open the Vercel preview or live site from a cloud session, and has never seen the app run against a real
   Google Doc or real Gemini. The owner is the real tester. Say plainly what was and wasn't verified.
 
+## Planned features
+- See `TODO.md`. "Stuck? Draw a card" (Wild Cards) is written up there but on hold until the app it's based on exists.
+
 ## Open follow-ups (as of December 2026)
 - Check that the ✍️ Songwriting dropdown lists docs on the live site. If it says "unavailable," the Drive folder isn't shared as "Anyone with the link can view."
 - Check the "Your ... must ...:" checklist rule on a real assignment doc (the mixing project: "Your final result must address these problems:").
