@@ -60,14 +60,15 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
   Google Doc or real Gemini. The owner is the real tester. Say plainly what was and wasn't verified.
 
 ## Planned features (not built yet; full write-up and open questions in `TODO.md`)
-- **Wild Cards ("Draw a card").** Based on CueCard, which isn't built yet. On hold until it exists; don't build it until
-  he says so.
+- **Wild Cards ("Draw a card").** Based on CueCard, which exists but is still in development. On hold: don't
+  borrow from CueCard or build this until he says so.
   - A new tool button in the top tool row (hides with Focus like the other tools) deals 2–3 AI-written cards from the open doc and its checklist. Students can lock
     cards and reroll the rest. Cards shape only creative choices (sounds, sources, feel, structure, a twist) and must never
     remove, replace, or contradict a requirement. One sentence each, specific, school-appropriate, doable in the doc's DAW,
     and a little playful.
   - The AI hides the button when a doc has little creative choice. A doc line `Wild Cards: off` or `Wild Cards: on`
     always overrides it (check that line in plain code, with tests).
+  - Separate from the AI helper: the chat doesn't need to know which cards were drawn.
   - Don't put "Stuck?" in the button label: it reads as technical help, which is the AI helper's job.
   - Teacher preview happens in a Claude session, not in the app: he gives Claude a doc, and Claude shows a sample hand and
     the on/off decision with a reason, so he can decide whether to add an override line.

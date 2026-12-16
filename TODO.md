@@ -6,8 +6,8 @@ Ideas and features that are planned but not built yet. Newest at the top.
 
 ## Wild Cards ("Draw a card")
 
-**Status:** Idea, saved for later. Don't build it yet. It's based on **CueCard**, which isn't built yet, so wait
-until CueCard exists to see what this feature should borrow from it.
+**Status:** Idea, saved for later. Don't build it yet. It's based on **CueCard**, which now exists but is still in
+development. Wait until CueCard settles before borrowing anything from it.
 
 **Goal:** help students get out of a creative rut on a project without changing what the assignment requires.
 
@@ -55,9 +55,8 @@ until CueCard exists to see what this feature should borrow from it.
 - Use Oxford commas in all UI text (e.g. "sounds, sources, and feel").
 
 ### Open questions to settle before building
-- [ ] Once CueCard exists: what should Wild Cards borrow from it (card wording style, deck ideas, the flip animation)?
+- [ ] Once CueCard is finished: what should Wild Cards borrow from it (card wording style, deck ideas, the flip animation)?
 - [ ] Final button name (see "Button name" above).
-- [ ] Should the AI helper know which cards the student drew, so it can help with them?
 
 ### Notes for whoever builds it (Claude)
 - Reuse what's there: `detectDaw()` in `api/_lib/checklist.js` for Logic vs Soundtrap, the checklist parser, and the
@@ -68,4 +67,5 @@ until CueCard exists to see what this feature should borrow from it.
 - The "enough wiggle room?" decision can come back in the same AI call that writes the cards, so it's one request.
 - "Nothing saved" means locked cards live only in memory: closing the window clears them. No `localStorage` for this.
 - Use CSS transforms for the flip/deal animation, and respect `prefers-reduced-motion`.
+- The AI helper does **not** need to know which cards a student drew. Keep Wild Cards separate from the chat.
 - Keep `index.html` and `public/index.html` in sync.
