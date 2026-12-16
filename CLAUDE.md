@@ -45,7 +45,14 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
   - If you change these rules, add a test in `tests/checklist.test.mjs` for both a line that should trigger and one that shouldn't.
 - Zoom (1x / 1.5x / 2x) uses CSS `zoom` on the doc iframe. Don't switch back to `transform: scale`, which made the
   Google Doc blurry on Chromebooks.
-- Focus / Tools button hides the tool row; the gold Checklist button always stays visible.
+- Floating window layout (December 2026 design pass): row 1 has the gold Checklist button (shows "2/6"), Ask AI, Focus, Zoom, and Doc.
+  Row 2 has the six tools in three soft color families: learn (teal: Shortcuts, Mix Tips, Glossary), make (clay: Chords,
+  Patterns, BPM), and help (plum: Ask AI). Gold is for the Checklist only. Focus hides row 2; Checklist and Ask AI stay visible.
+- The checklist panel sits BELOW the doc (never on top of it). Folding it shows one line with progress and the next step,
+  and the fold is remembered. The Checklist button rings 3 times when the window opens, then stops.
+- Esc closes the top window, chat, or picture; C opens the checklist and / opens the helper (when not typing).
+  A one-time tip shows the first time the window opens (`floatdoc_seen_hint` in the browser).
+- Error messages are plain language for students; technical details go to the browser console only.
 - The AI is limited to audio and music-production topics, and it's told its Logic and Soundtrap knowledge may be out of date.
 
 ## Workflow

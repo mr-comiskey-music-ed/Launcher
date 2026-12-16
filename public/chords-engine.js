@@ -3121,7 +3121,7 @@
         .deg-card-1:hover { background: #501515 !important; border-color: #f87171 !important; }
 
         /* Degree 2 - Orange (Mix Tips) */
-        .clip-deg-2 { background: #ea580c !important; border-color: #fb923c !important; color: #ffffff !important; }
+        .clip-deg-2 { background: #c2410c !important; border-color: #fb923c !important; color: #ffffff !important; }
         .deg-card-2 { background: #351a08 !important; border-color: #ea580c !important; }
         .deg-card-2 .diatonic-degree, .deg-card-2 .spice-degree { color: #fdba74 !important; }
         .deg-card-2:hover { background: #4d240c !important; border-color: #fb923c !important; }
@@ -3410,7 +3410,7 @@
       pipWindow.addEventListener('keydown', onModalEscapeKey);
     }
 
-    modalTitle.textContent = "🎹 CHORD PROGRESSION CREATOR, KEYBOARD & CHARTS";
+    modalTitle.textContent = "🎹 Chords & Notes";
 
     modalBody.innerHTML = `
       <div class="chords-container">
@@ -3461,14 +3461,14 @@
             <div class="builder-controls-left">
               <div class="builder-select-group">
                 <span class="builder-label">Key:</span>
-                <select id="builderKeySelect" class="builder-select">
+                <select id="builderKeySelect" class="builder-select" aria-label="Key">
                   ${TONIC_ROOTS.map(r => `<option value="${r}">${r}</option>`).join('')}
                 </select>
               </div>
 
               <div class="builder-select-group">
                 <span class="builder-label">Scale:</span>
-                <select id="builderScaleSelect" class="builder-select">
+                <select id="builderScaleSelect" class="builder-select" aria-label="Scale">
                   <option value="major" selected>Major (Ionian)</option>
                   <option value="minor">Natural Minor</option>
                   <option value="dorian">Dorian Mode</option>
@@ -3486,7 +3486,7 @@
 
               <div class="builder-select-group">
                 <span class="builder-label">Presets:</span>
-                <select id="builderPresetSelect" class="builder-select">
+                <select id="builderPresetSelect" class="builder-select" aria-label="Progression preset">
                   ${SONGWRITING_PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}
                 </select>
               </div>
@@ -3549,8 +3549,8 @@
                 <button id="toggleLoopBtn" class="transport-toggle-btn loop-btn active" title="Toggle loop mode">🔁 Loop: ON</button>
                 
                 <div class="bpm-slider-group">
-                  <span style="font-size:9px; color:#9CA3AF; font-weight:700;">TEMPO:</span>
-                  <input type="range" id="bpmSlider" class="bpm-slider" min="40" max="200" value="96">
+                  <span style="font-size:11px; color:#c3d0ca; font-weight:700;">TEMPO:</span>
+                  <input type="range" id="bpmSlider" class="bpm-slider" aria-label="Tempo" min="40" max="200" value="96">
                   <span id="bpmDisplay" class="bpm-val-text" title="Double-click to set tempo manually" style="cursor:pointer;">96 BPM</span>
                 </div>
 

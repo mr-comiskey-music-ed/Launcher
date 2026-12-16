@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <title>Mr.C Launcher 🎹</title>
-  <meta name="description" content="Logic Pro Floating Doc Launcher for Audio Engineering Students">
+  <meta name="description" content="Opens your music tech assignment in a floating window beside Soundtrap or Logic Pro">
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta property="og:title" content="Mr.C Launcher 🎹">
-  <meta property="og:description" content="Logic Pro Floating Doc Launcher for Audio Engineering Students">
+  <meta property="og:description" content="Opens your music tech assignment in a floating window beside Soundtrap or Logic Pro">
   <meta property="og:type" content="website">
   <meta property="og:image" content="/favicon-192.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
-  <script src="/chords-engine.js?v=2.7"></script>
+  <script src="/chords-engine.js?v=2.8"></script>
   <script src="/fx-library.js?v=1.0"></script>
   <style>
     /* Ed-Tech Myrtle Green & Gold Aesthetic - Cabin Typeface */
@@ -93,6 +93,16 @@
       border-color: #FACC15;
       box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
     }
+    input::placeholder { color: #a7c4b8; opacity: 1; }
+    :focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
+    ::selection { background: #FACC15; color: #133629; }
+    .lead { color: #d3e3dc; font-size: 13px; line-height: 1.45; margin: 0 0 18px 0; }
+    .home-notice {
+      display: none; background: #0F2E23; border: 1px solid #EAB308; border-radius: 6px; padding: 10px;
+      margin-bottom: 12px; color: #FEF08A; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: left;
+    }
+    .home-notice.show { display: block; }
+    button.main-btn:disabled { background: #4b5e55; border-color: #6b7f75; color: #d1d5db; cursor: not-allowed; }
 
     .divider {
       border-top: 1px solid #285E4A;
@@ -106,7 +116,7 @@
       transform: translateX(-50%);
       background: #1B4D3E;
       padding: 0 8px;
-      font-size: 10px;
+      font-size: 12px;
       color: #FACC15;
       font-weight: 700;
       text-transform: uppercase;
@@ -122,7 +132,7 @@
       border-radius: 8px;
       cursor: pointer;
       width: 100%;
-      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.4);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
       font-family: 'Cabin', sans-serif;
     }
     button.main-btn:hover { background: #FACC15; }
@@ -136,7 +146,7 @@
       border: 1.5px solid #EAB308;
       border-radius: 8px;
       padding: 10px 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), 0 0 14px rgba(250, 204, 21, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       pointer-events: none;
       max-width: 300px;
       opacity: 0;
@@ -162,7 +172,7 @@
     .logic-glossary-tooltip .tooltip-badge {
       background: #EAB308;
       color: #133629;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 3px;
@@ -182,7 +192,7 @@
     }
     .logic-glossary-tooltip .tooltip-footer {
       margin-top: 6px;
-      font-size: 9px;
+      font-size: 11px;
       color: #FEE08A;
       font-style: italic;
       text-align: right;
@@ -217,40 +227,42 @@
     <img class="brand-icon" src="/favicon-192.png" alt="" width="72" height="72">
     <div class="edtech-lcd">Mr. Comiskey's Project Launcher</div>
   </div>
-  <h2>Select Assignment Doc</h2>
+  <h2>Pick your project</h2>
+  <p class="lead">It opens in a small window you can keep next to Soundtrap or Logic Pro.</p>
 
 
   <div class="select-group">
-    <label>🎛 Sound Engineering</label>
+    <label for="seSelect">🎛 Sound Engineering</label>
     <select id="seSelect">
-      <option value="">-- Loading Folder Projects... --</option>
+      <option value="">-- Loading projects... --</option>
     </select>
   </div>
 
   <div class="select-group">
-    <label>🎹 Advanced Music Production</label>
+    <label for="ampSelect">🎹 Advanced Music Production</label>
     <select id="ampSelect">
-      <option value="">-- Loading Folder Projects... --</option>
+      <option value="">-- Loading projects... --</option>
     </select>
   </div>
 
   <div class="select-group">
-    <label>✍️ Songwriting</label>
+    <label for="swSelect">✍️ Songwriting</label>
     <select id="swSelect">
-      <option value="">-- Loading Folder Projects... --</option>
+      <option value="">-- Loading projects... --</option>
     </select>
   </div>
 
   <div class="divider"><span>OR</span></div>
 
   <div class="select-group">
-    <label>🔗 Google Doc Link</label>
+    <label for="docInput">🔗 Google Doc Link</label>
     <input type="text" id="docInput" placeholder="Paste Google Doc link here...">
   </div>
 
 
 
-  <div id="deepLinkHint" style="display:none; background:#0F2E23; border:1px solid #EAB308; border-radius:6px; padding:10px; margin-bottom:12px; color:#FACC15; font-size:12px; font-weight:700;">👋 Your assignment is loaded. Press LAUNCH! to open the floating window.</div>
+  <div id="deepLinkHint" class="home-notice">👋 Your assignment is loaded. Press LAUNCH! to open the floating window.</div>
+  <div id="homeNotice" class="home-notice" role="alert"></div>
 
   <button id="floatBtn" class="main-btn">LAUNCH!</button>
 </div>
@@ -351,13 +363,13 @@
       }
       const data = await res.json();
       
-      populateSelect(seSelect, data.se || FALLBACK_SE, '-- Choose Sound Engineering Project --');
-      populateSelect(ampSelect, data.amp || FALLBACK_AMP, '-- Choose AMP Project --');
-      populateSelect(swSelect, data.sw && data.sw.length ? data.sw : [], data.sw && data.sw.length ? '-- Choose Songwriting Project --' : '-- Songwriting projects unavailable --');
+      populateSelect(seSelect, data.se || FALLBACK_SE, '-- Choose a project --');
+      populateSelect(ampSelect, data.amp || FALLBACK_AMP, '-- Choose a project --');
+      populateSelect(swSelect, data.sw && data.sw.length ? data.sw : [], data.sw && data.sw.length ? '-- Choose a project --' : '-- Songwriting projects unavailable --');
     } catch (e) {
       console.warn('Dynamic Drive fetch failed, using fallback lists.', e);
-      populateSelect(seSelect, FALLBACK_SE, '-- Choose Sound Engineering Project --');
-      populateSelect(ampSelect, FALLBACK_AMP, '-- Choose AMP Project --');
+      populateSelect(seSelect, FALLBACK_SE, '-- Choose a project --');
+      populateSelect(ampSelect, FALLBACK_AMP, '-- Choose a project --');
       populateSelect(swSelect, [], '-- Songwriting projects unavailable --');
     }
   }
@@ -499,11 +511,21 @@
     ]}
   ];
 
+  // Messages on the homepage show in a box above the button instead of a pop-up alert.
+  function showHomeNotice(text) {
+    const box = document.getElementById('homeNotice');
+    box.textContent = text;
+    box.classList.toggle('show', !!text);
+  }
+
+  const NEEDS_CHROME = 'The floating window needs Google Chrome on a computer or Chromebook. Please open this page in Chrome.';
+
   async function launchFloater(selectedDocId) {
     if (!window.documentPictureInPicture) {
-      alert('The floating window needs Google Chrome (or Edge) on a computer. Please open this page in Chrome.');
+      showHomeNotice(NEEDS_CHROME);
       return;
     }
+    showHomeNotice('');
     let iframeSrc = '';
     let directUrl = '';
     let docId = '';
@@ -536,7 +558,7 @@
       if (SHORTCUT_TARGETS[docId]) docId = SHORTCUT_TARGETS[docId];
 
       if (!SAFE_DOC_ID.test(docId)) {
-        alert('That does not look like a Google Doc link. Paste the link from the doc\'s Share button, or pick a project from the list.');
+        showHomeNotice('That does not look like a Google Doc link. Paste the link from the doc\'s Share button, or pick a project from the list.');
         return;
       }
 
@@ -550,10 +572,13 @@
     }
 
     try {
+      // Sized to sit beside Soundtrap or Logic on a Chromebook screen (about 1366x768); students can still resize it.
+      const availH = (window.screen && window.screen.availHeight) || 768;
       const pipWindow = await window.documentPictureInPicture.requestWindow({
-        width: 640,
-        height: 820,
+        width: 470,
+        height: Math.max(520, Math.min(760, availH - 40)),
       });
+      pipWindow.document.documentElement.lang = 'en';
 
       const fontLink = pipWindow.document.createElement('link');
       fontLink.rel = 'stylesheet';
@@ -574,7 +599,7 @@
       pipWindow.document.head.appendChild(ytScript);
 
       const chordsScript = pipWindow.document.createElement('script');
-      chordsScript.src = '/chords-engine.js?v=2.7';
+      chordsScript.src = '/chords-engine.js?v=2.8';
       pipWindow.document.head.appendChild(chordsScript);
 
       const fxScript = pipWindow.document.createElement('script');
@@ -587,59 +612,69 @@
           margin: 0; padding: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden;
           background: #133629; font-family: 'Cabin', sans-serif; color: #f3f4f6;
         }
+        /* Toolbar: row 1 = Checklist, Ask AI and the window controls (always visible).
+           Row 2 = the music tools, which Focus hides. Tools come in three soft color families:
+           learn (Shortcuts, Mix Tips, Glossary), make (Chords, Patterns, BPM) and help (Ask AI).
+           Gold is kept for the Checklist only. */
+        :focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
+        ::selection { background: #FACC15; color: #133629; }
+        input::placeholder { color: #a7c4b8; opacity: 1; }
         .toolbar {
-          display: flex; align-items: flex-start; justify-content: space-between; background: #133629;
-          padding: 5px 8px; gap: 6px; border-bottom: 2px solid #D97706; user-select: none; z-index: 10;
-          overflow: visible; width: 100%; box-sizing: border-box; min-height: 38px;
+          display: flex; flex-direction: column; background: #133629; padding: 6px 8px; gap: 6px;
+          border-bottom: 2px solid #CA8A04; user-select: none; z-index: 10; width: 100%; box-sizing: border-box; flex-shrink: 0;
         }
-        .toolbar-nav {
-          display: flex; align-items: center; gap: 4px; flex-wrap: wrap; flex: 1; min-width: 0;
+        .toolbar-main { display: flex; align-items: center; gap: 6px; }
+        .toolbar-pinned { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }  /* Checklist + Ask AI stay visible in Focus mode */
+        .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
+        .toolbar-nav { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .toolbar button, .open-doc-link {
+          min-height: 28px; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;
+          white-space: nowrap; font-family: 'Cabin', sans-serif; box-sizing: border-box; line-height: 1.2;
+          display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s ease, border-color 0.15s ease;
         }
-        .toolbar-actions {
-          display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; align-self: flex-start;
-        }
-        .toolbar button {
-          background: #235C48; color: #f3f4f6; border: 1px solid #CA8A04; padding: 3px 6px;
-          border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 11px; white-space: nowrap; font-family: 'Cabin', sans-serif;
-        }
-        .open-doc-link {
-          background: #000000; color: #ffffff; border: 1px solid #ffffff; padding: 4px 8px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; font-family: 'Cabin', sans-serif; white-space: nowrap;
-        }
-        .open-doc-link:hover { opacity: 0.9; filter: brightness(1.1); }
-        .toolbar button:hover { opacity: 0.9; filter: brightness(1.1); }
+        .open-doc-link { text-decoration: none; }
+        .toolbar-nav button { padding: 4px 8px; }
+        /* utility buttons (Focus, Zoom, Open Doc) */
+        .toolbar button.util-btn, .open-doc-link { background: #0F2E23; border: 1px solid #4C7A68; color: #E5EFE9; }
+        .toolbar button.util-btn:hover, .open-doc-link:hover { background: #1B4D3E; border-color: #8FB5A5; }
+        /* learn family: soft teal */
+        .toolbar button.fam-learn { background: #1C4048; border: 1px solid #4F8A97; color: #E2F2F5; }
+        .toolbar button.fam-learn:hover { background: #24525C; border-color: #7FB3BF; }
+        /* make family: soft clay */
+        .toolbar button.fam-make { background: #4A3029; border: 1px solid #A9766A; color: #FBEAE5; }
+        .toolbar button.fam-make:hover { background: #5C3D34; border-color: #CF9C8F; }
+        /* help family: soft plum */
+        .toolbar button.fam-help { background: #3B2C49; border: 1px solid #8F7BAA; color: #F1E9FA; }
+        .toolbar button.fam-help:hover { background: #4A3A5B; border-color: #B7A4D0; }
+        .toolbar button.fam-help.active-btn { background: #8F7BAA; border-color: #D9CCEB; color: #1E1428; font-weight: 700; }
+        /* the Checklist button: the one gold thing. It rings a few times when the window opens, then stays still. */
         @keyframes checklist-pulse {
-          0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.8); }
-          70% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(234, 179, 8, 0); }
-          100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
+          0% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.75); }
+          80% { box-shadow: 0 0 0 7px rgba(234, 179, 8, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0); }
         }
-        .toolbar button.checklist-btn { background: #000000; border: 1.5px solid #EAB308; color: #FACC15; animation: checklist-pulse 2s infinite ease-in-out; font-weight: 700; }
-        .toolbar button.shortcuts-btn { background: #991b1b; border-color: #f87171; color: #fef2f2; }
-        .toolbar button.mixtips-btn { background: #D97706; border-color: #FACC15; color: #fff; }
-        .toolbar button.chords-btn { background: #EAB308 !important; border-color: #FEF08A !important; color: #133629 !important; font-weight: 700; }
-        .toolbar button.patterns-btn { background: #065F46; border-color: #34D399; color: #ECFDF5; }
-        .toolbar button.bpm-btn { background: #2563eb !important; border-color: #60a5fa !important; color: #ffffff !important; font-weight: 700; }
-        .toolbar button.glossary-btn { background: #7c3aed !important; border-color: #a78bfa !important; color: #ffffff !important; font-weight: 600; }
-        .toolbar button.ai-btn { background: #db2777 !important; border-color: #f472b6 !important; color: #ffffff !important; font-weight: 600; }
-        /* Focus button: black & white like Zoom / Open Doc. In Focus mode it turns into the rainbow Tools button, which brings the tools back. */
-        .toolbar button.tools-toggle-btn { background: #000000; border: 1px solid #ffffff; color: #ffffff; flex-shrink: 0; }
-        .toolbar button.tools-toggle-btn.tools-off {
-          background: linear-gradient(90deg, #991b1b, #D97706, #EAB308, #065F46, #2563eb, #7c3aed, #db2777);
-          border: 1.5px solid #ffffff; color: #ffffff; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,0.7);
-        }
-        .toolbar-pinned { display: flex; align-items: center; flex-shrink: 0; }  /* Checklist stays visible in Focus mode */
-        /* In a narrow window the tool buttons drop to their own full-width second line instead of squeezing into a column */
-        @media (max-width: 940px) {
-          .toolbar { flex-wrap: wrap; }
-          .toolbar-pinned { order: 1; }
-          .toolbar-actions { order: 2; }
-          .toolbar-nav { order: 3; flex: 1 1 100%; }
+        .toolbar button.checklist-btn { background: #EAB308; border: 1px solid #FEF08A; color: #133629; font-weight: 700; }
+        .toolbar button.checklist-btn:hover { background: #FACC15; }
+        .toolbar button.checklist-btn.pulse { animation: checklist-pulse 1.8s ease-out 3; }
+        .checklist-count { font-variant-numeric: tabular-nums; font-weight: 700; opacity: 0.85; }
+        @media (prefers-reduced-motion: reduce) {
+          .toolbar button.checklist-btn.pulse { animation: none; }
         }
         .toolbar.tools-hidden .toolbar-nav { display: none; }
-        .toolbar.tools-hidden { align-items: center; }
-        .toolbar button.magnify-btn { background: #000000; border-color: #ffffff; color: #ffffff; }
-        .toolbar button.active-btn { background: #CA8A04 !important; border-color: #FACC15 !important; color: #133629 !important; font-weight: 700; }
+        /* In a narrow window the six tool buttons drop their emoji so they still fit on one line (the colors keep the groups) */
+        @media (max-width: 540px) { .toolbar-nav .btn-emoji { display: none; } .toolbar-nav { gap: 4px; } .toolbar-nav button { padding: 4px 7px; } }
+        @media (max-width: 400px) { .toolbar-main .btn-emoji { display: none; } }
+        .toolbar button.util-btn.active-btn { background: #E5EFE9; border-color: #ffffff; color: #133629; font-weight: 700; }
+        .toolbar button.tools-toggle-btn.tools-off { background: #1B4D3E; border-color: #EAB308; color: #FEF08A; font-weight: 700; }
+        .first-run-hint {
+          display: flex; align-items: flex-start; gap: 8px; padding: 6px 6px 6px 12px; background: #0F2E23; border-bottom: 1px solid #285E4A;
+          color: #E5EFE9; font-size: 12px; line-height: 1.4; flex-shrink: 0;
+        }
+        .first-run-hint b { color: #FACC15; }
+        .first-run-hint button { margin-left: auto; flex-shrink: 0; background: transparent; border: none; color: #FEE08A; font-size: 18px; line-height: 1; min-width: 28px; min-height: 28px; cursor: pointer; border-radius: 6px; }
+        .first-run-hint button:hover { background: rgba(255,255,255,0.08); }
 
-        .viewport-area { flex: 1; width: 100%; height: 100%; overflow: auto; position: relative; background: #ffffff; }
+        .viewport-area { flex: 1 1 auto; min-height: 0; width: 100%; overflow: auto; position: relative; background: #ffffff; }
         .doc-wrapper { width: 100%; height: 100%; transform-origin: top left; position: relative; }
         .viewport-area.magnified { overflow: hidden; }
         iframe { width: 100%; height: 100%; border: none; display: block; }
@@ -647,36 +682,57 @@
 
 
         /* AI Chat Drawer UI */
+        /* The chat sits over the lower part of the doc only (the checklist below the doc stays visible) */
         .chat-drawer {
-          display: none; position: absolute; bottom: 0; left: 0; width: 100%; height: 290px;
-          background: #1B4D3E; border-top: 2px solid #D97706; flex-direction: column; z-index: 90;
-          box-shadow: 0 -6px 24px rgba(0,0,0,0.7);
+          display: none; position: absolute; bottom: 0; left: 0; width: 100%; height: 70%; min-height: 240px; max-height: calc(100% - 40px);
+          background: #1B4D3E; border-top: 2px solid #8F7BAA; flex-direction: column; z-index: 90;
+          box-shadow: 0 -6px 18px rgba(0,0,0,0.45);
         }
         .chat-header {
-          display: flex; justify-content: space-between; align-items: center; padding: 8px 12px;
-          background: #133629; border-bottom: 1px solid #D97706; font-size: 11px; font-weight: 700; color: #FACC15; text-transform: uppercase;
+          display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 12px;
+          background: #133629; border-bottom: 1px solid #4C7A68; font-size: 13px; font-weight: 700; color: #F1E9FA;
         }
-        .chat-close { background: transparent !important; border: none !important; color: #FEE08A !important; font-size: 16px !important; cursor: pointer; }
+        .chat-close, .modal-close {
+          background: transparent; border: none; color: #FEE08A; font-size: 20px; line-height: 1; cursor: pointer;
+          min-width: 32px; min-height: 32px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .chat-close:hover, .modal-close:hover { background: rgba(255,255,255,0.08); color: #FACC15; }
+        .chat-header-actions { display: flex; align-items: center; gap: 4px; }
+        .fixes-toggle { display: none; background: #14382B; border: 1px solid #4C7A68; color: #E5EFE9; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 3px 8px; min-height: 26px; cursor: pointer; font-family: 'Cabin', sans-serif; }
+        .fixes-toggle:hover { border-color: #8FB5A5; }
+        /* after the first question, the quick fixes fold away (the Quick fixes button brings them back) */
+        .chat-drawer.chat-started .fixes-toggle { display: inline-flex; align-items: center; }
+        .chat-drawer.chat-started:not(.show-fixes) .emergency-pill-strip { display: none; }
         .chat-messages {
-          flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; background: #0F2E23;
+          flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; background: #0F2E23;
         }
-        .chat-msg { padding: 9px 12px; border-radius: 8px; max-width: 85%; line-height: 1.4; word-break: break-word; }
+        .chat-msg { padding: 9px 12px; border-radius: 8px; max-width: min(88%, 62ch); line-height: 1.45; word-break: break-word; }
+        .chat-msg .logic-term { text-decoration: underline dotted #FACC15; text-underline-offset: 3px; cursor: help; }
+        .chat-msg.assistant.chat-error { background: #3A1E1E; border: 1px solid #C2615A; color: #FDE8E6; }
+        .chat-retry { margin-top: 6px; background: #FDE8E6; color: #3A1E1E; border: none; border-radius: 6px; padding: 4px 10px; font-weight: 700; font-size: 12px; cursor: pointer; font-family: 'Cabin', sans-serif; min-height: 28px; }
+        .thinking-dots { display: inline-flex; gap: 4px; align-items: center; }
+        .thinking-dots span { width: 6px; height: 6px; border-radius: 50%; background: #FACC15; animation: thinking-bounce 1.1s ease-in-out infinite; }
+        .thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes thinking-bounce { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+        @media (prefers-reduced-motion: reduce) { .thinking-dots span { animation: none; opacity: 0.8; } }
         .chat-msg.user { background: #EAB308; color: #133629; font-weight: 700; align-self: flex-end; }
         .chat-msg.assistant { background: #1E4E3D; color: #f3f4f6; border: 1px solid #CA8A04; align-self: flex-start; }
         .chat-msg.assistant strong, .chat-msg.assistant b { color: #FACC15; font-weight: 700; }
         .chat-msg.assistant ul, .chat-msg.assistant ol { padding-left: 16px; margin: 4px 0; }
         .chat-msg.assistant li { margin-bottom: 3px; }
-        .chat-msg.assistant code { background: #14382B; color: #FEF08A; padding: 2px 4px; border-radius: 4px; font-family: monospace; font-size: 11px; border: 1px solid #CA8A04; }
+        .chat-msg.assistant code { background: #14382B; color: #FEF08A; padding: 2px 4px; border-radius: 4px; font-family: monospace; font-size: 12px; border: 1px solid #285E4A; }
         .chat-msg.assistant p { margin: 4px 0; }
         .chat-input-area { display: flex; padding: 8px 10px; background: #1B4D3E; border-top: 1px solid #D97706; gap: 6px; }
         .emergency-pill-strip {
           display: flex;
-          gap: 6px;
-          overflow-x: auto;
+          flex-wrap: wrap;
+          gap: 5px;
+          max-height: 66px;
+          overflow-y: auto;
           padding: 6px 10px;
           background: #14382B;
           border-top: 1px solid #285E4A;
-          white-space: nowrap;
           scrollbar-width: thin;
           scrollbar-color: #CA8A04 transparent;
         }
@@ -686,10 +742,12 @@
           background: #1E4E3D;
           border: 1px solid #CA8A04;
           color: #ffffff;
-          padding: 5px 11px;
+          padding: 4px 10px;
           border-radius: 12px;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
+          min-height: 26px;
+          font-family: 'Cabin', sans-serif;
           cursor: pointer;
           transition: border-color 0.15s, background 0.15s, color 0.15s;
           flex-shrink: 0;
@@ -703,71 +761,48 @@
           color: #FACC15;
         }
         .chat-input-area input {
-          flex: 1; padding: 7px 10px; background: #14382B; border: 1.5px solid #CA8A04; color: #f3f4f6; border-radius: 6px; font-size: 12px; outline: none;
+          flex: 1; min-width: 0; padding: 7px 10px; background: #14382B; border: 1.5px solid #CA8A04; color: #f3f4f6; border-radius: 6px; font-size: 13px; outline: none; font-family: 'Cabin', sans-serif;
         }
         .chat-input-area input:focus { border-color: #FACC15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25); }
         .chat-input-area button {
-          background: #EAB308; color: #133629; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 12px;
+          background: #EAB308; color: #133629; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; font-family: 'Cabin', sans-serif;
         }
         .chat-input-area button:hover { background: #FACC15; }
+        .chat-input-area button:disabled, .emergency-pill:disabled { opacity: 0.5; cursor: wait; }
 
-        /* Mini Checklist Viewer Styles (50% larger) */
+        /* Checklist panel: sits BELOW the doc (never on top of it), so the end of the doc is always readable.
+           Collapsed, it is one line that still shows progress and the next step. */
         .mini-checklist-widget {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          width: 100%;
-          background: #133629;
-          border-top: 2px solid #CA8A04;
-          box-shadow: 0 -4px 16px rgba(0,0,0,0.6);
-          z-index: 85;
-          font-family: 'Cabin', sans-serif;
-          font-size: 13px;
-          color: #f3f4f6;
+          flex-shrink: 0; width: 100%; background: #133629; border-top: 2px solid #CA8A04;
+          font-family: 'Cabin', sans-serif; font-size: 13px; color: #f3f4f6; position: relative; z-index: 85;
         }
         .mini-checklist-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 6px 12px;
-          background: #0F2E23;
-          border-bottom: 1px solid #285E4A;
-          font-weight: 700;
-          color: #FACC15;
-          cursor: pointer;
-          user-select: none;
+          display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; min-height: 32px;
+          background: #0F2E23; border: none; border-bottom: 1px solid #285E4A; color: #FACC15; cursor: pointer; user-select: none;
+          font-family: 'Cabin', sans-serif; font-size: 12px; font-weight: 700; text-align: left;
         }
+        .mini-checklist-header:hover { background: #14382B; }
+        .mini-title { flex-shrink: 0; }
+        .mini-progress { font-variant-numeric: tabular-nums; color: #FEE08A; flex-shrink: 0; }
+        .mini-next { flex: 1; min-width: 0; color: #d1d5db; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mini-chevron { flex-shrink: 0; margin-left: auto; color: #FACC15; font-size: 12px; }
+        .mini-checklist-widget:not(.collapsed) .mini-next { display: none; }
+        .mini-checklist-widget.collapsed .mini-checklist-body { display: none; }
         .mini-checklist-body {
-          max-height: 145px;
-          overflow-y: auto;
-          padding: 8px 10px;
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          background: #14382B;
+          max-height: 132px; overflow-y: auto; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; background: #14382B;
         }
         .mini-checklist-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 6px 10px;
-          background: #1B4D3E;
-          border: 1.5px solid #CA8A04;
-          border-radius: 6px;
-          font-size: 13px;
+          display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; background: #1B4D3E;
+          border: 1px solid #2F6B55; border-radius: 6px; font-size: 13px; line-height: 1.35; cursor: pointer;
         }
-        .mini-checklist-item input {
-          accent-color: #EAB308;
-          width: 16px;
-          height: 16px;
-          cursor: pointer;
-        }
+        .mini-checklist-item:hover { border-color: #CA8A04; }
+        .mini-checklist-item input { accent-color: #EAB308; width: 16px; height: 16px; margin: 1px 0 0 0; cursor: pointer; flex-shrink: 0; }
         .mini-checklist-item span {
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          flex: 1;
+          flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         }
+        .mini-checklist-item.done span { color: #b8c4be; text-decoration: line-through; }
+        .mini-empty { font-size: 12px; color: #d1d5db; text-align: center; padding: 6px; line-height: 1.4; }
+        .mini-empty.error { color: #FDE8E6; }
 
         /* Modal Overlays */
         .modal-overlay {
@@ -778,10 +813,11 @@
           background: #1B4D3E; color: #f3f4f6; width: 100%; max-width: 580px; max-height: 90%;
           border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.7); display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid #D97706;
         }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #133629; border-bottom: 1px solid #D97706; }
-        .modal-header h3 { margin: 0; font-size: 14px; color: #FACC15; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
-        .modal-close { background: transparent !important; color: #FEE08A !important; font-size: 18px !important; border: none !important; cursor: pointer; }
-        .modal-body { padding: 16px; overflow-y: auto; font-size: 12px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; background: #133629; border-bottom: 1px solid #CA8A04; }
+        .modal-header { gap: 8px; }
+        .modal-header h3 { margin: 0; font-size: 14px; color: #FACC15; letter-spacing: 0.2px; font-weight: 700; line-height: 1.3; }
+        .modal-body { padding: 16px; overflow-y: auto; font-size: 13px; line-height: 1.45; }
+        .modal-content:focus { outline: none; }
 
         .tab-btn { background: #14382B; color: #d1d5db; border: 1px solid #CA8A04; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
         .tab-btn.active { background: #EAB308; color: #133629; border-color: #FACC15; font-weight: 700; }
@@ -803,10 +839,10 @@
         }
         .drum-card-title { font-weight: bold; color: #FACC15; font-size: 13px; margin-bottom: 6px; font-family: 'Cabin', sans-serif; }
         .drum-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
-        .drum-tag { background: #1B4D3E; border: 1px solid #CA8A04; color: #FEF08A; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-family: 'Cabin', sans-serif; }
+        .drum-tag { background: #1B4D3E; border: 1px solid #CA8A04; color: #FEF08A; font-size: 11px; padding: 2px 6px; border-radius: 10px; font-family: 'Cabin', sans-serif; }
         .sequencer-table { display: flex; flex-direction: column; gap: 3px; background: #0F2E23; padding: 6px; border-radius: 6px; border: 1px solid #CA8A04; }
         .seq-row { display: flex; align-items: center; gap: 4px; }
-        .seq-label { width: 55px; font-size: 10px; color: #FEF08A; text-transform: uppercase; font-family: 'Cabin', sans-serif; font-weight: 700; }
+        .seq-label { width: 55px; font-size: 11px; color: #FEF08A; text-transform: uppercase; font-family: 'Cabin', sans-serif; font-weight: 700; }
         .seq-steps { display: flex; gap: 2px; flex: 1; }
         .seq-step { flex: 1; height: 12px; background: #1B4D3E; border-radius: 2px; min-width: 6px; box-sizing: border-box; }
         .seq-step.active-hihatO { background: #c084fc !important; }
@@ -825,7 +861,7 @@
         .drum-fav-btn:hover { background: #1B4D3E; border-color: #FACC15; color: #FACC15; }
         .drum-fav-btn.is-fav { color: #FACC15; border-color: #FACC15; }
         .drum-midi-btn {
-          background: #1B4D3E; color: #FACC15; border: 1px solid #CA8A04; padding: 3px 7px; border-radius: 4px; font-size: 10px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Cabin', sans-serif;
+          background: #1B4D3E; color: #FACC15; border: 1px solid #CA8A04; padding: 3px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Cabin', sans-serif;
         }
         .drum-midi-btn:hover { background: #235C48; color: #FEF08A; border-color: #FACC15; }
         .seq-step.playing-step { box-shadow: inset 0 0 0 2px #FACC15, 0 0 8px #FACC15 !important; filter: brightness(1.3); }
@@ -833,19 +869,22 @@
         .tab-nav { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid #CA8A04; padding-bottom: 8px; flex-wrap: wrap; }
         .tab-btn { background: #14382B; color: #d1d5db; border: 1.5px solid #285E4A; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: 'Cabin', sans-serif; transition: all 0.15s ease; }
         .tab-btn:hover { background: #1B4D3E; border-color: #CA8A04; color: #FEF08A; }
-        .tab-btn.active { background: #FACC15 !important; color: #133629 !important; border-color: #EAB308 !important; font-weight: 700 !important; box-shadow: 0 2px 8px rgba(250,204,21,0.3); }
+        .tab-btn.active { background: #FACC15 !important; color: #133629 !important; border-color: #EAB308 !important; font-weight: 700 !important; }
         .tab-pane { display: none; }
         .tab-pane.active { display: block; }
 
         .shortcut-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #285E4A; font-family: 'Cabin', sans-serif; }
         .shortcut-key { font-family: 'Cabin', sans-serif; font-weight: 700; background: #14382B; padding: 2px 6px; border-radius: 4px; color: #FEF08A; border: 1px solid #CA8A04; }
-        .bpm-display { font-size: 32px; font-weight: bold; color: #FACC15; text-align: center; margin: 10px 0; font-family: 'Cabin', sans-serif; }
+        .bpm-display { font-size: 32px; font-weight: bold; color: #FACC15; text-align: center; margin: 10px 0; font-family: 'Cabin', sans-serif; font-variant-numeric: tabular-nums; }
         .tap-btn { background: #EAB308; color: #133629; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
 
         .video-container {
           position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin-top: 10px; margin-bottom: 6px; border-radius: 6px; border: 1.5px solid #CA8A04; background: #000;
         }
-        .video-container iframe, .video-container > div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .video-container iframe, .video-container > div, .video-container > .video-poster { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .video-poster { width: 100%; height: 100%; border: 0; background: #0F2E23; color: #FEF08A; font-family: 'Cabin', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; }
+        .video-poster:hover .video-play { background: #FACC15; }
+        .video-play { width: 52px; height: 52px; border-radius: 50%; background: #EAB308; color: #133629; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; padding-left: 4px; box-sizing: border-box; }
         .yt-fallback-bar {
           display: flex; justify-content: flex-end; margin-bottom: 14px;
         }
@@ -879,7 +918,7 @@
         .fx-card-btn.selected {
           border-color: #FACC15 !important;
           background: #1A4535 !important;
-          box-shadow: 0 0 10px rgba(250, 204, 21, 0.3) !important;
+          box-shadow: inset 0 0 0 1px #FACC15 !important;
         }
         .fx-cat-btn:hover {
           border-color: #FACC15 !important;
@@ -895,7 +934,7 @@
           border: 1px solid #CA8A04;
           border-radius: 6px;
           padding: 10px 14px;
-          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), 0 0 14px rgba(202, 138, 4, 0.25);
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
           pointer-events: none;
           max-width: 300px;
           opacity: 0;
@@ -921,7 +960,7 @@
         .logic-glossary-tooltip .tooltip-badge {
           background: #1B4D3E;
           color: #FACC15;
-          font-size: 9px;
+          font-size: 11px;
           font-weight: 700;
           padding: 1px 6px;
           border-radius: 3px;
@@ -942,7 +981,7 @@
         }
         .logic-glossary-tooltip .tooltip-footer {
           margin-top: 6px;
-          font-size: 9px;
+          font-size: 11px;
           color: #FEE08A;
           font-style: italic;
           text-align: right;
@@ -952,7 +991,6 @@
         .logic-term {
           color: inherit;
         }
-        .toolbar button.glossary-btn { background: #14382B; border: 1.5px solid #CA8A04; color: #FEF08A; }
         .glossary-search-input {
           width: 100%;
           padding: 8px 12px;
@@ -985,6 +1023,7 @@
           margin-bottom: 4px;
           font-family: 'Cabin', sans-serif;
         }
+        .daw-tag { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #E2F2F5; background: #1C4048; border: 1px solid #4F8A97; border-radius: 4px; padding: 0 5px; vertical-align: 1px; }
         .glossary-list-def {
           color: #e2e8f0;
           font-size: 12px;
@@ -1003,9 +1042,8 @@
         .modal-content.mixtips-modal {
           max-width: 780px !important;
           width: 95% !important;
-          height: 600px !important;
+          height: min(600px, calc(100vh - 30px)) !important;
           max-height: calc(100vh - 30px) !important;
-          min-height: 560px !important;
         }
         .modal-content.mixtips-modal .modal-body {
           display: flex !important;
@@ -1045,7 +1083,7 @@
           color: #133629 !important;
           border: 1.5px solid #EAB308 !important;
           font-weight: 800 !important;
-          box-shadow: 0 2px 8px rgba(250,204,21,0.4) !important;
+          box-shadow: none !important;
         }
         .modal-content.mixtips-modal .tab-pane {
           flex: 1 !important;
@@ -1074,7 +1112,7 @@
           font-size: 12px; font-weight: 700; color: #FACC15; display: inline-flex; align-items: center; gap: 5px;
           text-transform: uppercase; font-family: 'Cabin', sans-serif;
         }
-        .inst-box-subtitle { font-size: 10px; color: #d1d5db; font-family: 'Cabin', sans-serif; }
+        .inst-box-subtitle { font-size: 11px; color: #d1d5db; font-family: 'Cabin', sans-serif; }
         .inst-chords-row {
           display: flex; flex-direction: row; align-items: stretch; gap: 6px; width: 100%;
           box-sizing: border-box; overflow-x: auto; flex-wrap: nowrap !important;
@@ -1092,7 +1130,7 @@
         .chord-col-name { font-size: 13px; font-weight: 800; color: #FACC15; font-family: 'Cabin', sans-serif; }
         .chord-col-play-btn {
           background: #EAB308; color: #133629; border: none; padding: 2px 7px; border-radius: 3px;
-          font-size: 10px; font-weight: 700; cursor: pointer; transition: background 0.1s;
+          font-size: 11px; font-weight: 700; cursor: pointer; transition: background 0.1s;
         }
         .chord-col-play-btn:hover { background: #FACC15; }
         .chord-col-chart {
@@ -1155,13 +1193,13 @@
         .complexity-btn-group { display: inline-flex; border: 1px solid #CA8A04; border-radius: 5px; overflow: hidden; }
         .complexity-btn {
           background: #14382B; border: none; color: #d1d5db; padding: 3px 7px;
-          font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; transition: background 0.12s, color 0.12s;
+          font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; transition: background 0.12s, color 0.12s;
         }
         .complexity-btn:not(:last-child) { border-right: 1px solid #285E4A; }
         .complexity-btn.active { background: #EAB308; color: #133629; }
         .builder-spice-btn {
           background: #14382B; border: 1px solid #CA8A04; border-radius: 5px; color: #fb923c;
-          font-size: 10.5px; font-weight: 700; padding: 3px 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: 'Cabin', sans-serif; transition: all 0.12s;
+          font-size: 11px; font-weight: 700; padding: 3px 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: 'Cabin', sans-serif; transition: all 0.12s;
         }
         .builder-spice-btn:hover, .builder-spice-btn.active { background: #ea580c; color: #fff; border-color: #fb923c; }
         .diatonic-palette-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
@@ -1204,12 +1242,14 @@
         .diatonic-card.deg-card-7:hover { background: #4e173d; border-color: #f472b6; }
 
         .diatonic-key-badge {
-          position: absolute; top: 2px; right: 3px; font-size: 8px; font-weight: 800; color: #9CA3AF;
+          position: absolute; top: 2px; right: 3px; font-size: 11px; font-weight: 800; color: #c3d0ca;
           background: rgba(0,0,0,0.35); border-radius: 3px; padding: 0 3px; line-height: 1.2;
         }
         .diatonic-degree { font-size: 13px; font-weight: 800; color: #FACC15; font-family: 'Cabin', sans-serif; line-height: 1.1; }
         .diatonic-chord-name { font-size: 11.5px; font-weight: 800; color: #ffffff; font-family: 'Cabin', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-        .diatonic-func-tag { font-size: 8px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 600; line-height: 1; }
+        .diatonic-func-tag { font-size: 11px; color: #c3d0ca; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 600; line-height: 1; }
+        /* narrow window: the function names (Tonic, Dominant...) don't fit under each chord, so they hide */
+        @media (max-width: 560px) { .diatonic-func-tag { display: none !important; } }
         .spice-drawer { display: none; background: #0a1f17; border: 1px dashed #CA8A04; border-radius: 6px; padding: 6px; margin-bottom: 8px; }
         .spice-drawer.open { display: block; }
         .spice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 5px; }
@@ -1218,14 +1258,14 @@
         .spice-card.auditioning { background: #f97316 !important; color: #fff !important; }
         .spice-degree { font-size: 11px; font-weight: 800; color: #fb923c; }
         .spice-chord { font-size: 11px; font-weight: 800; color: #fff; }
-        .spice-desc { font-size: 7.5px; color: #d1d5db; }
+        .spice-desc { font-size: 11px; color: #d1d5db; }
         /* Timeline */
         .timeline-container { background: #0a1f17; border: 1.5px solid #285E4A; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; position: relative; }
         .timeline-header-bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px; margin-bottom: 6px; border-bottom: 1px solid #1a4234; }
         .timeline-title { font-size: 11px; font-weight: 800; color: #FACC15; display: inline-flex; align-items: center; gap: 5px; text-transform: uppercase; }
-        .timeline-stat { font-size: 10px; color: #9CA3AF; font-family: 'Cabin', sans-serif; }
+        .timeline-stat { font-size: 11px; color: #c3d0ca; font-family: 'Cabin', sans-serif; }
         .phrase-toggle-group { display: inline-flex; border: 1.5px solid #CA8A04; border-radius: 4px; overflow: hidden; }
-        .phrase-toggle-btn { background: #14382B; border: none; color: #FEF08A; font-size: 10px; font-weight: 700; padding: 2px 9px; cursor: pointer; font-family: 'Cabin', sans-serif; transition: all 0.12s; }
+        .phrase-toggle-btn { background: #14382B; border: none; color: #FEF08A; font-size: 11px; font-weight: 700; padding: 2px 9px; cursor: pointer; font-family: 'Cabin', sans-serif; transition: all 0.12s; }
         .phrase-toggle-btn:not(:last-child) { border-right: 1px solid #285E4A; }
         .phrase-toggle-btn:hover { background: #235C48; color: #FACC15; }
         .phrase-toggle-btn.active { background: #EAB308 !important; color: #133629 !important; font-weight: 800 !important; }
@@ -1243,7 +1283,7 @@
         .daw-ruler-beats-row { display: flex; flex-direction: row; width: 100%; height: 18px; background: #091f17; box-sizing: border-box; }
         .daw-ruler-beat {
           flex: 1 1 0%; min-width: 0; display: flex; align-items: center; justify-content: center;
-          font-size: 10px; line-height: 18px; color: #FEF08A; font-weight: 700; border-right: 1px dashed rgba(255,255,255,0.18); height: 100%;
+          font-size: 11px; line-height: 18px; color: #FEF08A; font-weight: 700; border-right: 1px dashed rgba(255,255,255,0.18); height: 100%;
           white-space: nowrap; overflow: hidden; box-sizing: border-box; background: #0f2e23;
         }
         .daw-ruler-beat:last-child { border-right: none; }
@@ -1382,7 +1422,7 @@
 
         /* Scale Degree Palette (Matching Window Buttons: R O Y G B V + Pink) */
         .clip-deg-1 { background: #b91c1c !important; border-color: #f87171 !important; color: #fef2f2 !important; }
-        .clip-deg-2 { background: #ea580c !important; border-color: #fb923c !important; color: #ffffff !important; }
+        .clip-deg-2 { background: #c2410c !important; border-color: #fb923c !important; color: #ffffff !important; }
         .clip-deg-3 { background: #eab308 !important; border-color: #fef08a !important; color: #133629 !important; }
         .clip-deg-3 .daw-chord-name { color: #133629 !important; font-weight: 900 !important; text-shadow: none !important; }
         .clip-deg-3 .daw-degree-label { color: #133629 !important; font-weight: 800 !important; }
@@ -1413,7 +1453,7 @@
           display: flex; justify-content: space-between; align-items: center; width: 100%; z-index: 20; position: relative;
           height: 16px; padding-left: 18px; padding-right: 2px; box-sizing: border-box;
         }
-        .daw-degree-label { font-size: 9.5px; font-weight: 700; color: rgba(255,255,255,0.95); font-family: 'Cabin', sans-serif; line-height: 1; }
+        .daw-degree-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.95); font-family: 'Cabin', sans-serif; line-height: 1; }
         .daw-inv-badge {
           background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.3); color: #FEF08A;
           font-size: 8px; font-weight: 700; padding: 0 3px; border-radius: 3px; cursor: pointer; line-height: 1.2; z-index: 25;
@@ -1447,16 +1487,16 @@
         .play-prog-btn.active { background: #ef4444; color: #ffffff; }
         .transport-toggle-btn {
           background: #14382B; border: 1px solid #CA8A04; border-radius: 5px; color: #d1d5db;
-          padding: 4px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif;
+          padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif;
           transition: background 0.12s, color 0.12s, border-color 0.12s; text-align: center; white-space: nowrap; box-sizing: border-box;
         }
         .transport-toggle-btn.loop-btn { min-width: 96px; width: 96px; display: inline-flex; align-items: center; justify-content: center; }
         .transport-toggle-btn.active { background: #166534; color: #86efac; border-color: #22c55e; }
         .bpm-slider-group { display: inline-flex; align-items: center; gap: 4px; background: #14382B; border: 1px solid #CA8A04; border-radius: 5px; padding: 2px 7px; }
         .bpm-slider { width: 75px; accent-color: #EAB308; cursor: pointer; }
-        .bpm-val-text { font-size: 10.5px; font-weight: 800; color: #FEF08A; min-width: 44px; font-family: 'Cabin', sans-serif; }
+        .bpm-val-text { font-size: 11px; font-weight: 800; color: #FEF08A; min-width: 44px; font-family: 'Cabin', sans-serif; }
         .style-btn-group { display: inline-flex; border: 1px solid #CA8A04; border-radius: 5px; overflow: hidden; }
-        .style-btn { background: #14382B; border: none; color: #d1d5db; padding: 3px 6px; font-size: 10px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
+        .style-btn { background: #14382B; border: none; color: #d1d5db; padding: 3px 6px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
         .style-btn:not(:last-child) { border-right: 1px solid #285E4A; }
         .style-btn.active { background: #CA8A04; color: #ffffff; }
         .midi-export-btn {
@@ -1464,9 +1504,9 @@
           font-size: 11px; font-weight: 800; cursor: pointer; font-family: 'Cabin', sans-serif; display: inline-flex; align-items: center; gap: 4px; transition: background 0.12s;
         }
         .midi-export-btn:hover { background: #3b82f6; }
-        .clear-btn { background: #14382B; border: 1px solid #991b1b; color: #fca5a5; border-radius: 5px; padding: 4px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
+        .clear-btn { background: #14382B; border: 1px solid #991b1b; color: #fca5a5; border-radius: 5px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
         .clear-btn:hover { background: #991b1b; color: #fff; }
-        .text-toggle-btn { background: #14382B; border: 1px solid #CA8A04; color: #FEF08A; border-radius: 5px; padding: 4px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
+        .text-toggle-btn { background: #14382B; border: 1px solid #CA8A04; color: #FEF08A; border-radius: 5px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Cabin', sans-serif; }
         .text-drawer { display: none; margin-top: 6px; padding: 6px; background: #0a1f17; border: 1px dashed #CA8A04; border-radius: 6px; gap: 6px; align-items: center; }
         .text-drawer.open { display: flex; }
         .text-drawer input { flex: 1; background: #14382B; border: 1px solid #CA8A04; border-radius: 4px; color: #FACC15; font-size: 11.5px; font-weight: 700; padding: 4px 8px; outline: none; font-family: 'Cabin', sans-serif; }
@@ -1476,7 +1516,7 @@
         .chord-search-input { flex: 1; background: #14382B; border: 1.5px solid #CA8A04; border-radius: 6px; color: #FACC15; font-size: 13px; font-weight: 700; padding: 7px 10px; outline: none; font-family: 'Cabin', sans-serif; }
         .chord-search-input:focus { border-color: #FACC15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2); }
         .chord-presets-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; font-size: 11px; }
-        .chord-preset-btn { background: #14382B; border: 1px solid #CA8A04; color: #FEF08A; padding: 2px 7px; border-radius: 4px; font-size: 10px; cursor: pointer; font-weight: 600; font-family: 'Cabin', sans-serif; transition: all 0.15s; }
+        .chord-preset-btn { background: #14382B; border: 1px solid #CA8A04; color: #FEF08A; padding: 2px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: 600; font-family: 'Cabin', sans-serif; transition: all 0.15s; }
         .chord-preset-btn:hover { background: #235C48; color: #fff; border-color: #FACC15; }
         .inst-checkbox-bar { display: flex; gap: 12px; flex-wrap: wrap; padding: 6px 10px; background: #14382B; border-radius: 6px; border: 1px solid #CA8A04; margin-bottom: 10px; align-items: center; }
         .inst-checkbox-label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #f3f4f6; font-weight: 600; cursor: pointer; user-select: none; }
@@ -1486,16 +1526,16 @@
         .chord-card:hover { border-color: #FACC15; }
         .chord-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; border-bottom: 1px dashed #285E4A; padding-bottom: 6px; }
         .chord-card-title { font-size: 15px; font-weight: 700; color: #FACC15; }
-        .chord-notes-badge { background: #0F2E23; border: 1px solid #CA8A04; color: #FEF08A; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+        .chord-notes-badge { background: #0F2E23; border: 1px solid #CA8A04; color: #FEF08A; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
         .chord-play-btn { background: #EAB308; color: #133629; border: none; padding: 4px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; font-family: 'Cabin', sans-serif; }
         .chord-play-btn:hover { background: #FACC15; }
         .inst-diagram-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; }
         .inst-diagram-card { background: #0F2E23; border: 1px solid #CA8A04; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .inst-diagram-title { font-size: 11px; font-weight: 700; color: #FEF08A; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 4px; text-transform: uppercase; }
-        .midi-status-indicator { font-size: 10px; color: #9ca3af; display: inline-flex; align-items: center; gap: 4px; }
+        .midi-status-indicator { font-size: 11px; color: #c3d0ca; display: inline-flex; align-items: center; gap: 4px; }
         .midi-dot { width: 6px; height: 6px; border-radius: 50%; background: #6b7280; }
         .midi-dot.connected { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-        .bass-fret-badge { margin-top: 6px; font-size: 10px; color: #FEF08A; font-weight: 600; line-height: 1.3; }
+        .bass-fret-badge { margin-top: 6px; font-size: 11px; color: #FEF08A; font-weight: 600; line-height: 1.3; }
         .checklist-nudge { background: #0F2E23; border: 1.5px solid #EAB308; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; color: #FEF08A; font-size: 11.5px; font-weight: 700; line-height: 1.4; font-family: 'Cabin', sans-serif; }
       `;
       pipWindow.document.head.appendChild(style);
@@ -1503,25 +1543,42 @@
       const toolbar = pipWindow.document.createElement('div');
       toolbar.className = 'toolbar';
       toolbar.innerHTML = `
-        <div class="toolbar-pinned">
-          <button id="openChecklistBtn" class="checklist-btn" title="View interactive project checklist from Google Doc"><span class="btn-emoji">✅</span> Checklist</button>
+        <div class="toolbar-main">
+          <div class="toolbar-pinned">
+            <button id="openChecklistBtn" class="checklist-btn pulse" title="Open the full project checklist (shortcut: C)"><span class="btn-emoji" aria-hidden="true">✅</span> Checklist <span class="checklist-count" id="checklistCount"></span></button>
+            <button id="openAiChatBtn" class="fam-help" aria-expanded="false" aria-controls="chatDrawer" title="Ask the Music Tech Helper a question (shortcut: /)"><span class="btn-emoji" aria-hidden="true">🤖</span> Ask AI</button>
+          </div>
+          <div class="toolbar-actions">
+            <button id="toolsToggleBtn" class="util-btn tools-toggle-btn" aria-pressed="false" title="Focus: hide the tool buttons to make more room for the doc (the checklist stays)"><span class="btn-emoji" id="toolsToggleEmoji" aria-hidden="true">🎯</span> <span id="toolsToggleLabel">Focus</span></button>
+            <button id="loupeToggleBtn" class="util-btn magnify-btn" title="Zoom the doc: 1x, 1.5x, 2x"><span class="btn-emoji" aria-hidden="true">🔍</span> <span id="zoomLabel">1x</span></button>
+            <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener" class="open-doc-link" title="Open the doc in a normal Chrome tab"><span aria-hidden="true">↗️</span> Doc</a>
+          </div>
         </div>
-        <div class="toolbar-nav">
-          <button id="openShortcutsBtn" class="shortcuts-btn"><span class="btn-emoji">⌨️</span> Shortcuts</button>
-          <button id="openMixTipsBtn" class="mixtips-btn"><span class="btn-emoji">🎛️</span> Mix Tips</button>
-          <button id="openChordsBtn" class="chords-btn" title="Piano Keyboard, Chord Charts & Progression Reference"><span class="btn-emoji">🎹</span> Chords & Notes</button>
-          <button id="openPatternsBtn" class="patterns-btn"><span class="btn-emoji">🥁</span> Patterns</button>
-          <button id="openBpmBtn" class="bpm-btn"><span class="btn-emoji">⏱️</span> BPM</button>
-          <button id="openGlossaryBtn" class="glossary-btn" title="Inspect Music Tech Dictionary"><span class="btn-emoji">📖</span> Glossary</button>
-          <button id="openAiChatBtn" class="ai-btn"><span class="btn-emoji">🤖</span> Ask AI</button>
-        </div>
-        <div class="toolbar-actions">
-          <button id="toolsToggleBtn" class="tools-toggle-btn" title="Focus: hide the tool buttons to make more room for the doc (the mini checklist stays)"><span class="btn-emoji" id="toolsToggleEmoji">🎯</span> <span id="toolsToggleLabel">Focus</span></button>
-          <button id="loupeToggleBtn" class="magnify-btn"><span class="btn-emoji">🔍</span> <span id="zoomLabel">Zoom</span></button>
-          <a href="${directUrl}" target="_blank" class="open-doc-link">↗️ Open Doc</a>
+        <div class="toolbar-nav" role="group" aria-label="Music tools">
+          <button id="openShortcutsBtn" class="fam-learn"><span class="btn-emoji" aria-hidden="true">⌨️</span> Shortcuts</button>
+          <button id="openMixTipsBtn" class="fam-learn"><span class="btn-emoji" aria-hidden="true">🎚️</span> Mix Tips</button>
+          <button id="openGlossaryBtn" class="fam-learn" title="Look up a music tech word"><span class="btn-emoji" aria-hidden="true">📖</span> Glossary</button>
+          <button id="openChordsBtn" class="fam-make" title="Piano keyboard, chord charts and progressions"><span class="btn-emoji" aria-hidden="true">🎹</span> Chords</button>
+          <button id="openPatternsBtn" class="fam-make" title="Drum patterns you can play and download as MIDI"><span class="btn-emoji" aria-hidden="true">🥁</span> Patterns</button>
+          <button id="openBpmBtn" class="fam-make" title="Tap tempo and delay times"><span class="btn-emoji" aria-hidden="true">⏱️</span> BPM</button>
         </div>
       `;
       pipWindow.document.body.appendChild(toolbar);
+
+      // A one-time tip the first time a student opens the window (remembered in this browser only).
+      let seenHint = false;
+      try { seenHint = localStorage.getItem('floatdoc_seen_hint') === '1'; } catch (e) {}
+      if (!seenHint) {
+        const hint = pipWindow.document.createElement('div');
+        hint.className = 'first-run-hint';
+        hint.setAttribute('role', 'note');
+        hint.innerHTML = `<span>Tick off steps in the <b>Checklist</b> at the bottom. <b>Ask AI</b> if you're stuck. <b>Focus</b> hides the tools. <b>Esc</b> closes any window.</span><button type="button" aria-label="Got it, hide this tip" title="Got it">&times;</button>`;
+        hint.querySelector('button').addEventListener('click', () => {
+          hint.remove();
+          try { localStorage.setItem('floatdoc_seen_hint', '1'); } catch (e) {}
+        });
+        pipWindow.document.body.appendChild(hint);
+      }
 
       const viewportArea = pipWindow.document.createElement('div');
       viewportArea.className = 'viewport-area';
@@ -1540,26 +1597,23 @@
       const chatDrawer = pipWindow.document.createElement('div');
       chatDrawer.className = 'chat-drawer';
       chatDrawer.id = 'chatDrawer';
+      chatDrawer.setAttribute('role', 'region');
+      chatDrawer.setAttribute('aria-label', 'Music Tech Helper chat');
       chatDrawer.innerHTML = `
         <div class="chat-header">
-          <span>🤖 Mr. Comiskey's Music Tech AI</span>
-          <button class="chat-close" id="closeChatBtn">&times;</button>
+          <span><span aria-hidden="true">🤖</span> Music Tech Helper</span>
+          <span class="chat-header-actions">
+            <button type="button" class="fixes-toggle" id="fixesToggleBtn" aria-expanded="false" aria-controls="emergencyPillStrip">🛠️ Quick fixes</button>
+            <button type="button" class="chat-close" id="closeChatBtn" aria-label="Close the helper" title="Close (Esc)">&times;</button>
+          </span>
         </div>
-        <div class="chat-messages" id="chatMessages">
-          <div class="chat-msg assistant">Hello! I'm your Lane Tech Music Tech AI assistant. Ask me anything about Logic Pro, Soundtrap, EQ, compression, or your assignment! (Please don't share personal info like your full name here.)</div>
+        <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+          <div class="chat-msg assistant" id="chatGreeting">Hi! I'm the Music Tech Helper for Mr. Comiskey's class. Ask me about Logic Pro, Soundtrap, EQ, compression, or your assignment. (Please don't share personal info like your full name here.)</div>
         </div>
-        <div class="emergency-pill-strip" id="emergencyPillStrip">
-          <button class="emergency-pill" data-pill="I can't hear anything">🔇 I can't hear anything</button>
-          <button class="emergency-pill" data-pill="MIDI keyboard isn't making sound">🎹 MIDI keyboard isn't making sound</button>
-          <button class="emergency-pill" data-pill="My track is greyed out">🌫️ My track is greyed out</button>
-          <button class="emergency-pill" data-pill="Mic isn't recording sound">🔴 Mic isn't recording sound</button>
-          <button class="emergency-pill" data-pill="Audio is distorted / crackling">⚡ Audio is distorted / crackling</button>
-          <button class="emergency-pill" data-pill="My regions moved off grid">📍 My regions moved off grid</button>
-          <button class="emergency-pill" data-pill="Where did Mixer / Inspector go?">🎛️ Where did Mixer / Inspector go?</button>
-        </div>
+        <div class="emergency-pill-strip" id="emergencyPillStrip" role="group" aria-label="Quick fixes"></div>
         <div class="chat-input-area">
-          <input type="text" id="chatInput" maxlength="500" placeholder="Ask about Logic Pro, EQ, shortcuts...">
-          <button id="chatSendBtn">Send</button>
+          <input type="text" id="chatInput" maxlength="500" aria-label="Ask the Music Tech Helper" placeholder="Ask about Logic Pro, EQ, shortcuts...">
+          <button type="button" id="chatSendBtn">Send</button>
         </div>
       `;
       viewportArea.appendChild(chatDrawer);
@@ -1584,44 +1638,63 @@
       const miniWidget = pipWindow.document.createElement('div');
       miniWidget.className = 'mini-checklist-widget';
       miniWidget.innerHTML = `
-        <div class="mini-checklist-header" id="miniWidgetHeader">
-          <span id="miniTitle" style="display: none; font-size: 11px;">Mini Checklist Viewer</span>
-          <span id="miniSummary" style="font-size: 10px; color: #FEE08A;">Project Checklist</span>
-          <button id="miniToggle" style="background: transparent; border: none; color: #FACC15; cursor: pointer; font-size: 12px; font-weight: bold; padding: 0 4px;">▼</button>
-        </div>
+        <button type="button" class="mini-checklist-header" id="miniWidgetHeader" aria-expanded="true" aria-controls="miniWidgetBody" title="Show or hide the checklist">
+          <span class="mini-title">Checklist</span>
+          <span class="mini-progress" id="miniProgress"></span>
+          <span class="mini-next" id="miniNext"></span>
+          <span class="mini-chevron" id="miniToggle" aria-hidden="true">▼</span>
+        </button>
         <div class="mini-checklist-body" id="miniWidgetBody">
-          <div style="font-size: 10px; color: #9ca3af; text-align: center; padding: 4px;">Loading checklist...</div>
+          <div class="mini-empty">Loading checklist...</div>
         </div>
       `;
       pipWindow.document.body.appendChild(miniWidget);
 
       const miniBody = pipWindow.document.getElementById('miniWidgetBody');
-      const miniTitle = pipWindow.document.getElementById('miniTitle');
-      const miniSummary = pipWindow.document.getElementById('miniSummary');
+      const miniProgress = pipWindow.document.getElementById('miniProgress');
+      const miniNext = pipWindow.document.getElementById('miniNext');
       const miniToggle = pipWindow.document.getElementById('miniToggle');
       const miniHeader = pipWindow.document.getElementById('miniWidgetHeader');
+      const checklistCount = pipWindow.document.getElementById('checklistCount');
 
-      let isMiniCollapsed = false;
-      miniToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        isMiniCollapsed = !isMiniCollapsed;
-        miniBody.style.display = isMiniCollapsed ? 'none' : 'flex';
-        miniTitle.style.display = isMiniCollapsed ? 'inline' : 'none';
-        miniSummary.style.display = isMiniCollapsed ? 'none' : 'inline';
-        miniToggle.textContent = isMiniCollapsed ? '▲' : '▼';
-      });
-      miniHeader.addEventListener('click', () => {
-        isMiniCollapsed = !isMiniCollapsed;
-        miniBody.style.display = isMiniCollapsed ? 'none' : 'flex';
-        miniTitle.style.display = isMiniCollapsed ? 'inline' : 'none';
-        miniSummary.style.display = isMiniCollapsed ? 'none' : 'inline';
-        miniToggle.textContent = isMiniCollapsed ? '▲' : '▼';
-      });
+      // Open or folded is remembered in this browser, like Focus.
+      function setMiniCollapsed(collapsed) {
+        miniWidget.classList.toggle('collapsed', collapsed);
+        miniHeader.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        miniToggle.textContent = collapsed ? '▲' : '▼';
+        try { localStorage.setItem('floatdoc_mini_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+      }
+      miniHeader.addEventListener('click', () => setMiniCollapsed(!miniWidget.classList.contains('collapsed')));
+      try { if (localStorage.getItem('floatdoc_mini_collapsed') === '1') setMiniCollapsed(true); } catch (e) {}
+
+      // "3/6" in the panel header and on the Checklist button, plus the next unchecked step when folded.
+      function updateChecklistProgress(items, checkedMap) {
+        const total = items.length;
+        const done = items.filter(item => !!checkedMap[item]).length;
+        const text = total ? `${done}/${total}` : '';
+        miniProgress.textContent = text;
+        checklistCount.textContent = text;
+        const next = items.find(item => !checkedMap[item]);
+        miniNext.textContent = total ? (next ? `Next: ${next}` : 'All done!') : '';
+        const btn = pipWindow.document.getElementById('openChecklistBtn');
+        if (btn) btn.setAttribute('aria-label', total ? `Checklist, ${done} of ${total} done` : 'Checklist');
+      }
 
       const CHECKLIST_TTL_MS = 30 * 60 * 1000;
       let checklistNoteOverride = ''; // lets a refresh message (e.g. "showing your saved checklist") survive the re-open
       let currentChecklist = { items: [], checkedMap: sharedCheckedMap };
       let currentDaw = null; // 'logic' | 'soundtrap' | null, detected from the assignment doc
+
+      // Quick-fix buttons in the chat. Logic-only problems are left out for Soundtrap projects.
+      const QUICK_FIXES = [
+        { emoji: '🔇', text: "I can't hear anything" },
+        { emoji: '🎹', text: "MIDI keyboard isn't making sound" },
+        { emoji: '🔴', text: "Mic isn't recording sound" },
+        { emoji: '⚡', text: 'Audio is distorted / crackling' },
+        { emoji: '📍', text: 'My regions moved off grid' },
+        { emoji: '🌫️', text: 'My track is greyed out', logicOnly: true },
+        { emoji: '🎛️', text: 'Where did Mixer / Inspector go?', logicOnly: true }
+      ];
 
       function applyDaw(data) {
         currentDaw = data && (data.daw === 'soundtrap' || data.daw === 'logic') ? data.daw : null;
@@ -1631,6 +1704,12 @@
             ? 'Ask about Soundtrap, EQ, loops...'
             : 'Ask about Logic Pro, EQ, shortcuts...';
         }
+        const greeting = pipWindow.document.getElementById('chatGreeting');
+        if (greeting && currentDaw) {
+          const daws = currentDaw === 'soundtrap' ? 'Soundtrap' : 'Logic Pro';
+          greeting.textContent = `Hi! I'm the Music Tech Helper for Mr. Comiskey's class. Ask me about ${daws}, EQ, compression, or your assignment. (Please don't share personal info like your full name here.)`;
+        }
+        renderQuickFixes();
         return data;
       }
 
@@ -1693,6 +1772,16 @@
       ];
       const nudgeText = NUDGES[Math.floor(Math.random() * NUDGES.length)];
 
+      // One plain message for an empty checklist, depending on why it is empty.
+      function checklistEmptyMessage(note, inWindow) {
+        if (note && /could not load/i.test(note)) return inWindow
+          ? "Couldn't reach the doc to read its checklist. Press Refresh to try again in a minute."
+          : "Couldn't reach the doc to read its checklist. Open the Checklist and press Refresh to try again.";
+        if (note && /does not look like a google doc/i.test(note)) return note;
+        return "This doc doesn't have a checklist. Ask Mr. Comiskey if you think it should.";
+      }
+      let lastChecklistNote = '';
+
       function checklistComplete(items, checkedMap) {
         return items.length > 0 && items.every(item => !!checkedMap[item]);
       }
@@ -1750,8 +1839,9 @@
 
       function renderMiniChecklist(items, checkedMap) {
         currentChecklist = { items: items || [], checkedMap };
+        updateChecklistProgress(items || [], checkedMap);
         if (!items || items.length === 0) {
-          miniBody.innerHTML = `<div style="font-size: 10px; color: #9ca3af; text-align: center; padding: 4px;">No checklist items.</div>`;
+          miniBody.innerHTML = `<div class="mini-empty">${escapeHtml(checklistEmptyMessage(lastChecklistNote))}</div>`;
           return;
         }
         const beforeRows = measureRows(miniBody);
@@ -1760,10 +1850,10 @@
           const item = items[idx];
           const isChecked = !!checkedMap[item];
           html += `
-            <div class="mini-checklist-item" data-row="${idx}">
+            <label class="mini-checklist-item${isChecked ? ' done' : ''}" data-row="${idx}" title="${escapeHtml(item)}">
               <input type="checkbox" data-mini-index="${idx}" ${isChecked ? 'checked' : ''}>
-              <span style="color: ${isChecked ? '#9ca3af' : '#f3f4f6'}; text-decoration: ${isChecked ? 'line-through' : 'none'};">${escapeHtml(item)}</span>
-            </div>
+              <span>${escapeHtml(item)}</span>
+            </label>
           `;
         });
         miniBody.innerHTML = html;
@@ -1789,11 +1879,14 @@
               mainChk.checked = e.target.checked;
               const span = mainChk.nextElementSibling;
               if (span) {
-                span.style.color = e.target.checked ? '#9ca3af' : '#f3f4f6';
+                span.style.color = e.target.checked ? '#b8c4be' : '#f3f4f6';
                 span.style.textDecoration = e.target.checked ? 'line-through' : 'none';
               }
             }
             renderMiniChecklist(items, checkedMap);
+            // keep keyboard focus on the box the student just ticked, even though the list re-sorted
+            const again = miniBody.querySelector(`input[data-mini-index="${idx}"]`);
+            if (again && pipWindow.document.activeElement === pipWindow.document.body) again.focus();
           });
         });
       }
@@ -1802,9 +1895,11 @@
       (async () => {
         try {
           const data = await getChecklistData(false);
+          lastChecklistNote = data.note || '';
           renderMiniChecklist(data.items || [], sharedCheckedMap);
         } catch (err) {
-          miniBody.innerHTML = `<div style="font-size: 10px; color: #FCA5A5; text-align: center; padding: 4px;">Failed to load checklist.</div>`;
+          console.error('Checklist load error:', err);
+          miniBody.innerHTML = `<div class="mini-empty error">Couldn't reach the doc to read its checklist. Open the full Checklist and press Try again.</div>`;
         }
       })();
 
@@ -1815,32 +1910,78 @@
       const chatInput = pipWindow.document.getElementById('chatInput');
       const chatSendBtn = pipWindow.document.getElementById('chatSendBtn');
 
-      openAiChatBtn.addEventListener('click', () => {
-        const isVisible = chatDrawer.style.display === 'flex';
-        chatDrawer.style.display = isVisible ? 'none' : 'flex';
-        if (!isVisible) chatInput.focus();
-      });
+      function setChatOpen(open) {
+        chatDrawer.style.display = open ? 'flex' : 'none';
+        openAiChatBtn.classList.toggle('active-btn', open);
+        openAiChatBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) chatInput.focus();
+        else if (pipWindow.document.activeElement && chatDrawer.contains(pipWindow.document.activeElement)) openAiChatBtn.focus();
+      }
+      openAiChatBtn.addEventListener('click', () => setChatOpen(chatDrawer.style.display !== 'flex'));
+      closeChatBtn.addEventListener('click', () => setChatOpen(false));
 
-      closeChatBtn.addEventListener('click', () => { chatDrawer.style.display = 'none'; });
+      function renderQuickFixes() {
+        const strip = pipWindow.document.getElementById('emergencyPillStrip');
+        if (!strip) return;
+        strip.innerHTML = QUICK_FIXES
+          .filter(f => !(f.logicOnly && currentDaw === 'soundtrap'))
+          .map(f => `<button type="button" class="emergency-pill" data-pill="${escapeHtml(f.text)}"><span aria-hidden="true">${f.emoji}</span> ${escapeHtml(f.text)}</button>`)
+          .join('');
+      }
+      renderQuickFixes();
+
+      const fixesToggleBtn = pipWindow.document.getElementById('fixesToggleBtn');
+      function setFixesOpen(open) {
+        chatDrawer.classList.toggle('show-fixes', open);
+        fixesToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      fixesToggleBtn.addEventListener('click', () => setFixesOpen(!chatDrawer.classList.contains('show-fixes')));
+
+      // While the helper is answering, Send and the quick fixes are paused so one tap can't send the question twice.
+      let chatBusy = false;
+      function setChatBusy(busy) {
+        chatBusy = busy;
+        chatSendBtn.disabled = busy;
+        pipWindow.document.querySelectorAll('.emergency-pill').forEach(p => { p.disabled = busy; });
+      }
+
+      function showChatError(msgEl, retry) {
+        msgEl.className = 'chat-msg assistant chat-error';
+        msgEl.innerHTML = `<div>The helper couldn't answer just now. Wait a minute and try again. In the meantime, the Shortcuts and Mix Tips tools work without it.</div>`;
+        const btn = pipWindow.document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chat-retry';
+        btn.textContent = 'Try again';
+        btn.addEventListener('click', () => { msgEl.remove(); retry(); });
+        msgEl.appendChild(btn);
+      }
 
       async function sendChatQuery(customPayload, displayOverride) {
+        if (chatBusy) return;
         const promptText = (customPayload !== undefined ? displayOverride : chatInput.value).trim();
         const apiPayload = customPayload !== undefined ? customPayload : promptText;
         if (!promptText) return;
 
+        chatDrawer.classList.add('chat-started');
+        setFixesOpen(false);
         const userMsg = pipWindow.document.createElement('div');
         userMsg.className = 'chat-msg user';
         userMsg.textContent = promptText;
         chatMessages.appendChild(userMsg);
         chatInput.value = '';
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+        await askHelper(apiPayload, userMsg);
+      }
 
+      async function askHelper(apiPayload, userMsg) {
         const thinkingMsg = pipWindow.document.createElement('div');
         thinkingMsg.className = 'chat-msg assistant';
-        thinkingMsg.textContent = 'Thinking...';
+        thinkingMsg.setAttribute('aria-label', 'The helper is thinking');
+        thinkingMsg.innerHTML = '<span class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
         chatMessages.appendChild(thinkingMsg);
         chatMessages.scrollTop = chatMessages.scrollHeight;
+        setChatBusy(true);
 
+        const retry = () => askHelper(apiPayload, userMsg);
         try {
           const res = await fetch('/api/chat', {
             method: 'POST',
@@ -1852,10 +1993,11 @@
               checklist: currentChecklist.items.map(text => ({ text, done: !!currentChecklist.checkedMap[text] }))
             })
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          thinkingMsg.removeAttribute('aria-label');
           if (!res.ok || data.error) {
-            thinkingMsg.textContent = 'Server Error (' + res.status + '): ' + (data.error || JSON.stringify(data));
-            console.error('Chat API Error Response:', data);
+            console.error('Chat API error (' + res.status + '):', data);
+            showChatError(thinkingMsg, retry);
           } else {
             const replyText = data.reply || data.text || data.message || data.response;
             if (replyText) {
@@ -1867,29 +2009,35 @@
               } else {
                 thinkingMsg.textContent = replyText;
               }
+              // music tech words in the reply get a dotted underline: click one for a quick definition
+              try { if (pipWindow.annotateGlossaryTerms) pipWindow.annotateGlossaryTerms(thinkingMsg); } catch (e) {}
             } else {
-              thinkingMsg.textContent = 'Error: Empty response received from AI assistant.';
+              console.error('Chat API returned an empty reply:', data);
+              showChatError(thinkingMsg, retry);
             }
           }
         } catch (e) {
           console.error('Chat connection error:', e);
-          thinkingMsg.textContent = 'Network/Fetch Error: ' + (e && e.message ? e.message : 'Please check console for details.');
+          thinkingMsg.removeAttribute('aria-label');
+          showChatError(thinkingMsg, retry);
         }
+        setChatBusy(false);
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
       chatSendBtn.addEventListener('click', () => sendChatQuery());
       chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChatQuery(); });
 
-      pipWindow.document.querySelectorAll('.emergency-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          const pillText = pill.getAttribute('data-pill');
-          chatInput.value = pillText;
-          const fullPrompt = currentDaw === 'soundtrap'
+      function quickFixPrompt(pillText) {
+        return currentDaw === 'soundtrap'
             ? `Emergency Soundtrap Troubleshooter request: The student clicked '${pillText}'. Give a clear, encouraging 3-step bulleted checklist to fix this in Soundtrap (a browser-based DAW on a Chromebook). Only use steps you are sure of.`
             : `Emergency Logic Pro Troubleshooter request: The student clicked '${pillText}'. Give a clear, encouraging 3-step bulleted checklist using macOS keyboard shortcuts in bold to resolve this issue immediately.`;
-          sendChatQuery(fullPrompt, pillText);
-        });
+      }
+      pipWindow.document.getElementById('emergencyPillStrip').addEventListener('click', (e) => {
+        const pill = e.target.closest('.emergency-pill');
+        if (!pill || pill.disabled) return;
+        const pillText = pill.getAttribute('data-pill');
+        sendChatQuery(quickFixPrompt(pillText), pillText);
       });
 
       // Modal Overlay for Shortcuts, Mix Tips, BPM, and Patterns
@@ -1897,10 +2045,10 @@
       modalOverlay.className = 'modal-overlay';
       modalOverlay.id = 'modalOverlay';
       modalOverlay.innerHTML = `
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
           <div class="modal-header">
-            <h3 id="modalTitle">MODAL</h3>
-            <button class="modal-close" id="closeModalBtn">&times;</button>
+            <h3 id="modalTitle">Tool</h3>
+            <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close" title="Close (Esc)">&times;</button>
           </div>
           <div class="modal-body" id="modalBody"></div>
         </div>
@@ -1910,6 +2058,8 @@
       const lightboxModal = pipWindow.document.createElement('div');
       lightboxModal.className = 'lightbox-modal';
       lightboxModal.id = 'lightboxModal';
+      lightboxModal.setAttribute('role', 'dialog');
+      lightboxModal.setAttribute('aria-label', 'Zoomed picture. Click or press Esc to close.');
       lightboxModal.innerHTML = `<img class="lightbox-content" id="lightboxImg" src="" alt="Zoomed view">`;
       pipWindow.document.body.appendChild(lightboxModal);
       lightboxModal.addEventListener('click', () => { lightboxModal.style.display = 'none'; });
@@ -1917,6 +2067,54 @@
       const modal = pipWindow.document.getElementById('modalOverlay');
       const modalTitle = pipWindow.document.getElementById('modalTitle');
       const modalBody = pipWindow.document.getElementById('modalBody');
+
+      // Keyboard and screen-reader support for the tool windows: when one opens, focus moves into it;
+      // when it closes, focus goes back to the button that opened it. Tab stays inside while it is open.
+      let modalReturnFocus = null;
+      let modalWasOpen = false;
+      new pipWindow.MutationObserver(() => {
+        const open = modal.style.display === 'flex';
+        if (open === modalWasOpen) return;
+        modalWasOpen = open;
+        if (open) {
+          modalReturnFocus = pipWindow.document.activeElement;
+          setTimeout(() => {
+            const content = modal.querySelector('.modal-content');
+            if (content && !content.contains(pipWindow.document.activeElement)) content.focus();
+          }, 0);
+        } else if (modalReturnFocus && modalReturnFocus.focus) {
+          try { modalReturnFocus.focus(); } catch (e) {}
+          modalReturnFocus = null;
+        }
+      }).observe(modal, { attributes: true, attributeFilter: ['style'] });
+
+      function isTyping(el) {
+        return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      }
+
+      pipWindow.document.addEventListener('keydown', (e) => {
+        const doc = pipWindow.document;
+        if (e.key === 'Escape') {
+          if (e.target && e.target.id === 'bpmEntry') return; // the BPM box uses Esc to undo the typing
+          if (lightboxModal.style.display === 'flex') { lightboxModal.style.display = 'none'; e.preventDefault(); return; }
+          if (modal.style.display === 'flex') { doc.getElementById('closeModalBtn').click(); e.preventDefault(); return; }
+          if (chatDrawer.style.display === 'flex') { setChatOpen(false); e.preventDefault(); return; }
+          return;
+        }
+        if (e.key === 'Tab' && modal.style.display === 'flex') {
+          const focusable = Array.from(modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+            .filter(el => !el.disabled && el.offsetParent !== null);
+          if (!focusable.length) return;
+          const first = focusable[0], last = focusable[focusable.length - 1];
+          if (e.shiftKey && (doc.activeElement === first || doc.activeElement === modal.querySelector('.modal-content'))) { last.focus(); e.preventDefault(); }
+          else if (!e.shiftKey && doc.activeElement === last) { first.focus(); e.preventDefault(); }
+          return;
+        }
+        // Shortcuts while nothing is being typed: C = checklist, / = ask the helper
+        if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || modal.style.display === 'flex') return;
+        if (e.key === 'c' || e.key === 'C') { doc.getElementById('openChecklistBtn').click(); e.preventDefault(); }
+        else if (e.key === '/') { setChatOpen(true); e.preventDefault(); }
+      });
 
       class DrumSynth {
         constructor(audioContext, outputNode) {
@@ -2096,7 +2294,12 @@
         const origin = window.location.origin || (pipWindow.location && pipWindow.location.origin) || '';
         const relayUrl = `${origin}/yt-embed.html?v=${encodeURIComponent(videoId)}`;
 
-        container.innerHTML = `<iframe src="${relayUrl}" title="${title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+        // Videos load only when the student clicks Play (lighter on Chromebooks than loading every video up front).
+        if (container.querySelector('iframe')) return;
+        container.innerHTML = `<button type="button" class="video-poster"><span class="video-play" aria-hidden="true">▶</span><span>Show video: ${escapeHtml(title)}</span></button>`;
+        container.querySelector('.video-poster').addEventListener('click', () => {
+          container.innerHTML = `<iframe src="${relayUrl}" title="${escapeHtml(title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+        });
       };
 
       let stopChordsEngine = () => {};
@@ -2311,16 +2514,16 @@
       }
 
       pipWindow.document.getElementById('openPatternsBtn').addEventListener('click', () => {
-        modalTitle.textContent = "🥁 DRUM PATTERN DATABASE";
+        modalTitle.textContent = "🥁 Drum Patterns";
         
         modalBody.innerHTML = `
           <div class="drum-controls">
-            <input type="text" id="drumSearch" class="drum-search" placeholder="Search pattern name or style (e.g. electro, house, rock)...">
-            <select id="drumStyleFilter" class="drum-filter">
+            <input type="text" id="drumSearch" class="drum-search" aria-label="Search drum patterns" placeholder="Search pattern name or style (e.g. electro, house, rock)...">
+            <select id="drumStyleFilter" class="drum-filter" aria-label="Filter by style">
               <option value="all">All Styles & Genres</option>
               <option value="favorites">⭐ Favorites Only</option>
             </select>
-            <select id="drumKitSelect" class="drum-filter" title="Which drum sounds play">
+            <select id="drumKitSelect" class="drum-filter" title="Which drum sounds play" aria-label="Drum kit">
               <option value="auto">Kit: Auto (fits the style)</option>
               ${DRUM_KITS.map(([id, name]) => `<option value="${id}">Kit: ${name}</option>`).join('')}
             </select>
@@ -2539,8 +2742,8 @@
         let which = currentDaw === 'soundtrap' ? 'soundtrap' : 'logic';
         const render = () => {
           const isST = which === 'soundtrap';
-          modalTitle.textContent = isST ? "🎹 SOUNDTRAP KEYBOARD SHORTCUTS" : "🎹 LOGIC KEYBOARD SHORTCUTS";
-          const btn = (id, label, active) => `<button type="button" id="${id}" style="flex:1; padding:4px 6px; font-size:11px; font-weight:700; cursor:pointer; border-radius:4px; border:1px solid #CA8A04; background:${active ? '#CA8A04' : '#1B4D3E'}; color:${active ? '#1B4D3E' : '#FACC15'};">${label}</button>`;
+          modalTitle.textContent = isST ? "⌨️ Soundtrap Shortcuts" : "⌨️ Logic Pro Shortcuts";
+          const btn = (id, label, active) => `<button type="button" id="${id}" aria-pressed="${active}" style="flex:1; padding:6px 8px; min-height:30px; font-size:12px; font-weight:700; cursor:pointer; border-radius:4px; border:1px solid #CA8A04; background:${active ? '#FACC15' : '#1B4D3E'}; color:${active ? '#133629' : '#FACC15'};">${label}</button>`;
           let html = `<div style="display:flex; gap:6px; margin-bottom:4px;">${btn('shortcutsLogicBtn', 'Logic Pro', !isST)}${btn('shortcutsSoundtrapBtn', 'Soundtrap', isST)}</div>`;
           (isST ? SOUNDTRAP_SHORTCUTS_DATA : SHORTCUTS_DATA).forEach(cat => {
             html += `<div style="color:#FACC15; font-weight:bold; margin:10px 0 4px 0; border-bottom:1px solid #285E4A; padding-bottom:2px;">${cat.category}</div>`;
@@ -2548,7 +2751,7 @@
               html += `<div class="shortcut-row"><span>${item.desc}</span><span class="shortcut-key">${item.key}</span></div>`;
             });
           });
-          if (isST) html += `<div style="font-size:10px; color:#9ca3af; margin-top:10px;">Source: Soundtrap Keyboard Shortcuts Complete Guide (Soundtrap Help Center).</div>`;
+          if (isST) html += `<div style="font-size:11px; color:#c3d0ca; margin-top:10px;">Source: Soundtrap Keyboard Shortcuts Complete Guide (Soundtrap Help Center).</div>`;
           modalBody.innerHTML = html;
           pipWindow.document.getElementById('shortcutsLogicBtn').addEventListener('click', () => { which = 'logic'; render(); });
           pipWindow.document.getElementById('shortcutsSoundtrapBtn').addEventListener('click', () => { which = 'soundtrap'; render(); });
@@ -2558,7 +2761,7 @@
       });
 
       pipWindow.document.getElementById('openMixTipsBtn').addEventListener('click', () => {
-        modalTitle.textContent = "🎛 MIX TIPS & FX LIBRARY";
+        modalTitle.textContent = "🎚️ Mix Tips & FX Library";
         const modalContent = pipWindow.document.querySelector('.modal-content');
         if (modalContent) modalContent.classList.add('mixtips-modal');
         modalBody.innerHTML = `
@@ -2743,9 +2946,10 @@
       });
 
       pipWindow.document.getElementById('openGlossaryBtn').addEventListener('click', () => {
-        modalTitle.textContent = "📖 LOGIC PRO & MUSIC TECH GLOSSARY";
+        modalTitle.textContent = "📖 Music Tech Glossary";
         modalBody.innerHTML = `
-          <input type="text" id="glossarySearch" class="glossary-search-input" placeholder="Search terms (e.g. Sidechain, Bus, Bounce, EQ, Latency)...">
+          <input type="text" id="glossarySearch" class="glossary-search-input" aria-label="Search the glossary" placeholder="Search terms (e.g. Sidechain, Bus, Bounce, EQ, Latency)...">
+          <div style="font-size: 12px; color: #c3d0ca; margin: -4px 0 10px 0; line-height: 1.4;">Tip: in a Music Tech Helper answer, words with a dotted underline are in this glossary. Click one for a quick definition.</div>
           <div id="glossaryListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
         `;
         const searchInput = pipWindow.document.getElementById('glossarySearch');
@@ -2758,13 +2962,13 @@
             .filter(([term, def]) => !q || term.toLowerCase().includes(q) || def.toLowerCase().includes(q));
 
           if (entries.length === 0) {
-            listContainer.innerHTML = `<div style="text-align:center; color:#9ca3af; padding:20px;">No matching glossary terms found.</div>`;
+            listContainer.innerHTML = `<div style="text-align:center; color:#c3d0ca; padding:20px;">No matching words. Try a shorter word, or ask the Music Tech Helper.</div>`;
             return;
           }
 
           listContainer.innerHTML = entries.map(([term, def]) => `
             <div class="glossary-list-item">
-              <div class="glossary-list-title"><span class="logic-term" data-term="${term}">${term}</span></div>
+              <div class="glossary-list-title"><span class="logic-term" data-term="${term}">${term}</span>${isLogicOnlyTerm(term, def) ? ' <span class="daw-tag">Logic Pro</span>' : ''}</div>
               <div class="glossary-list-def">${def}</div>
             </div>
           `).join('');
@@ -2776,8 +2980,11 @@
         searchInput.focus();
       });
 
+      const toolbarChecklistBtn = pipWindow.document.getElementById('openChecklistBtn');
+      toolbarChecklistBtn.addEventListener('animationend', () => toolbarChecklistBtn.classList.remove('pulse'));
       pipWindow.document.getElementById('openChecklistBtn').addEventListener('click', async () => {
-        modalTitle.textContent = "📋 PROJECT CHECKLIST";
+        modalTitle.textContent = "📋 Project Checklist";
+        toolbarChecklistBtn.classList.remove('pulse');
 
         const checkedMap = sharedCheckedMap;
 
@@ -2793,18 +3000,19 @@
           checklistNoteOverride = '';
 
           let htmlContent = `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <span style="font-size: 11px; color: #FEE08A; font-family: 'Cabin', sans-serif;">Check off items as you complete them in Logic Pro or Soundtrap:</span>
-            <button id="refreshChecklistBtn" style="background: #1B4D3E; color: #FACC15; border: 1px solid #CA8A04; padding: 3px 8px; border-radius: 4px; font-size: 10px; cursor: pointer; font-weight: 700;">🔄 Refresh from Doc</button>
-          </div>`;
+            <span style="font-size: 12px; color: #FEE08A; font-family: 'Cabin', sans-serif; line-height: 1.4;">Check off each step as you finish it.</span>
+            <button type="button" id="refreshChecklistBtn" title="Read the checklist from the doc again" style="background: #1B4D3E; color: #FACC15; border: 1px solid #CA8A04; padding: 4px 10px; min-height: 28px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 700; font-family: 'Cabin', sans-serif; flex-shrink: 0;">🔄 Refresh</button>
+          </div>
+          <div id="refreshChecklistMsg" role="status" style="font-size: 12px; color: #FDE8E6; margin-bottom: 8px;"></div>`;
 
           htmlContent += `<div id="checklistNudgeModal">${nudgeHtml(items, checkedMap)}</div>`;
 
-          if (note) {
-            htmlContent += `<div style="background: #14382B; border: 1.5px solid #CA8A04; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 11px; color: #FEE08A; font-family: 'Cabin', sans-serif; line-height: 1.4;"><strong>Note:</strong> ${escapeHtml(note)}</div>`;
+          if (note && items.length > 0) {
+            htmlContent += `<div style="background: #14382B; border: 1.5px solid #CA8A04; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 12px; color: #FEE08A; font-family: 'Cabin', sans-serif; line-height: 1.4;">${escapeHtml(note)}</div>`;
           }
 
           if (items.length === 0) {
-            htmlContent += `<div style="text-align: center; color: #d1d5db; padding: 20px; font-family: 'Cabin', sans-serif;">No checklist items found in this document. (Doc ID: ${escapeHtml(docId)})</div>`;
+            htmlContent += `<div style="text-align: center; color: #e5efe9; padding: 20px; font-family: 'Cabin', sans-serif; font-size: 13px; line-height: 1.45;">${escapeHtml(checklistEmptyMessage(note, true))}</div>`;
           } else {
             htmlContent += `<div id="checklistRows" style="display: flex; flex-direction: column; gap: 8px;">`;
             sortedIndexes(items, checkedMap).forEach(idx => {
@@ -2813,7 +3021,7 @@
               htmlContent += `
                 <label data-row="${idx}" style="display: flex; align-items: flex-start; gap: 10px; background: #14382B; padding: 10px; border-radius: 6px; border: 1.5px solid #CA8A04; cursor: pointer; transition: border-color 0.15s ease; font-family: 'Cabin', sans-serif;">
                   <input type="checkbox" data-index="${idx}" ${isChecked ? 'checked' : ''} style="margin-top: 2px; accent-color: #EAB308; cursor: pointer; width: 16px; height: 16px;">
-                  <span style="color: ${isChecked ? '#9ca3af' : '#f3f4f6'}; text-decoration: ${isChecked ? 'line-through' : 'none'}; font-size: 12px; line-height: 1.4; flex: 1; font-family: 'Cabin', sans-serif;">${escapeHtml(item)}</span>
+                  <span style="color: ${isChecked ? '#b8c4be' : '#f3f4f6'}; text-decoration: ${isChecked ? 'line-through' : 'none'}; font-size: 13px; line-height: 1.4; flex: 1; font-family: 'Cabin', sans-serif;">${escapeHtml(item)}</span>
                 </label>
               `;
             });
@@ -2826,13 +3034,19 @@
           if (refreshBtn) {
             refreshBtn.addEventListener('click', async () => {
               refreshBtn.textContent = "Loading...";
+              refreshBtn.disabled = true;
               try {
                 const freshData = await getChecklistData(true);
+                lastChecklistNote = freshData.note || '';
                 renderMiniChecklist(freshData.items || [], checkedMap);
                 checklistNoteOverride = freshData.note || '';
                 pipWindow.document.getElementById('openChecklistBtn').click();
               } catch (e) {
-                alert('Error refreshing checklist: ' + e.message);
+                console.error('Checklist refresh error:', e);
+                refreshBtn.textContent = '🔄 Refresh';
+                refreshBtn.disabled = false;
+                const msg = pipWindow.document.getElementById('refreshChecklistMsg');
+                if (msg) msg.textContent = "Couldn't reach the doc just now. Check your internet and try again in a minute.";
               }
             });
           }
@@ -2848,7 +3062,7 @@
               } catch (err) {}
               const span = e.target.nextElementSibling;
               if (span) {
-                span.style.color = e.target.checked ? '#9ca3af' : '#f3f4f6';
+                span.style.color = e.target.checked ? '#b8c4be' : '#f3f4f6';
                 span.style.textDecoration = e.target.checked ? 'line-through' : 'none';
               }
               renderMiniChecklist(items, checkedMap);
@@ -2856,29 +3070,30 @@
           });
 
         } catch (err) {
+          console.error('Checklist load error:', err);
           modalBody.innerHTML = `
-            <div style="background: #14382B; border: 1.5px solid #EF4444; padding: 14px; border-radius: 6px; color: #f3f4f6; font-family: 'Cabin', sans-serif;">
-              <div style="font-weight: 700; color: #FCA5A5; margin-bottom: 6px; font-size: 13px;">⚠️ Error Loading Checklist</div>
-              <div style="font-size: 12px; margin-bottom: 8px; color: #d1d5db; line-height: 1.4;">${escapeHtml(err.message)}</div>
-              <div style="font-size: 11px; color: #FEE08A; border-top: 1px solid #285E4A; padding-top: 8px; margin-top: 8px;">
-                <strong>Troubleshooting tips:</strong><br>
-                1. Ensure the Google Doc is published to the web (File > Share > Publish to web).<br>
-                2. Check that the document contains standard checkbox list items or bullet points.<br>
-                3. Active Document ID / URL: <code style="background: #0F2E23; padding: 2px 4px; border-radius: 4px; color: #FACC15;">${escapeHtml(docId)}</code>
-              </div>
+            <div style="background: #3A1E1E; border: 1px solid #C2615A; padding: 14px; border-radius: 6px; color: #FDE8E6; font-family: 'Cabin', sans-serif; font-size: 13px; line-height: 1.45;">
+              <div style="font-weight: 700; margin-bottom: 6px;">Couldn't load the checklist</div>
+              <div style="margin-bottom: 10px;">The doc couldn't be reached just now. Your checkmarks are safe. Try again in a minute, or read the checklist at the bottom of the doc.</div>
+              <button type="button" id="retryChecklistBtn" class="chat-retry">Try again</button>
             </div>
           `;
+          const retryBtn = pipWindow.document.getElementById('retryChecklistBtn');
+          if (retryBtn) retryBtn.addEventListener('click', () => pipWindow.document.getElementById('openChecklistBtn').click());
         }
       });
 
       pipWindow.document.getElementById('openBpmBtn').addEventListener('click', () => {
-        modalTitle.textContent = "⏱ TAP TEMPO & DELAY MATH";
+        modalTitle.textContent = "⏱️ Tap Tempo & Delay Times";
         modalBody.innerHTML = `
-          <div class="bpm-display" id="bpmVal" title="Double-click to set tempo manually" style="cursor: pointer; user-select: none;">120 BPM</div>
-          <div style="text-align:center; font-size:11px; color:#9CA3AF; margin-top:-6px; margin-bottom:12px;">💡 Double-click BPM to enter tempo manually</div>
-          <button class="tap-btn" id="tapPad">TAP TEMPO HERE</button>
+          <div class="bpm-display" id="bpmVal" aria-live="polite">120 BPM</div>
+          <button class="tap-btn" id="tapPad">Tap here to the beat</button>
+          <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px;">
+            <label for="bpmEntry" style="font-size:13px; color:#FEF08A; font-weight:700;">Or type a tempo:</label>
+            <input type="number" id="bpmEntry" min="20" max="350" value="120" inputmode="numeric" style="width:84px; font-size:16px; text-align:center; background:#0F2E23; color:#FEF08A; border:1.5px solid #CA8A04; border-radius:6px; padding:4px; font-weight:700; font-family:'Cabin', sans-serif; font-variant-numeric: tabular-nums;">
+          </div>
           <div style="margin-top:16px;">
-            <b>Delay Sync Values:</b>
+            <b>Delay times for this tempo:</b>
             <div id="delayTable" style="margin-top:8px; line-height:1.6;"></div>
           </div>
         `;
@@ -2886,6 +3101,7 @@
         let taps = [];
         const bpmVal = pipWindow.document.getElementById('bpmVal');
         const delayTable = pipWindow.document.getElementById('delayTable');
+        const bpmEntry = pipWindow.document.getElementById('bpmEntry');
 
         const updateDelays = (bpm) => {
           const safeBpm = Math.max(10, Math.min(400, bpm || 120));
@@ -2895,72 +3111,33 @@
           const dottedEighthMs = Math.round(eighthMs * 1.5);
 
           delayTable.innerHTML = `
-            <div class="shortcut-row"><span>1/4 Note Delay:</span><span class="shortcut-key">${quarterMs} ms</span></div>
-            <div class="shortcut-row"><span>1/8 Note Delay:</span><span class="shortcut-key">${eighthMs} ms</span></div>
-            <div class="shortcut-row"><span>1/8 Dotted Delay:</span><span class="shortcut-key">${dottedEighthMs} ms</span></div>
-            <div class="shortcut-row"><span>1/16 Note Delay:</span><span class="shortcut-key">${sixteenthMs} ms</span></div>
+            <div class="shortcut-row"><span>1/4 note delay</span><span class="shortcut-key">${quarterMs} ms</span></div>
+            <div class="shortcut-row"><span>1/8 note delay</span><span class="shortcut-key">${eighthMs} ms</span></div>
+            <div class="shortcut-row"><span>Dotted 1/8 delay</span><span class="shortcut-key">${dottedEighthMs} ms</span></div>
+            <div class="shortcut-row"><span>1/16 note delay</span><span class="shortcut-key">${sixteenthMs} ms</span></div>
           `;
         };
 
-        const makeBpmEditable = () => {
-          const currentText = bpmVal.textContent || '120';
-          const currentBpm = parseInt(currentText, 10) || 120;
-          const input = pipWindow.document.createElement('input');
-          input.type = 'number';
-          input.min = '20';
-          input.max = '350';
-          input.value = currentBpm;
-          input.style.fontSize = '26px';
-          input.style.width = '130px';
-          input.style.textAlign = 'center';
-          input.style.background = '#0F2E23';
-          input.style.color = '#FEF08A';
-          input.style.border = '2px solid #EAB308';
-          input.style.borderRadius = '6px';
-          input.style.padding = '4px';
-          input.style.fontWeight = 'bold';
-          input.style.fontFamily = "'Cabin', sans-serif";
-
-          bpmVal.innerHTML = '';
-          bpmVal.appendChild(input);
-          input.focus();
-          input.select();
-
-          let finished = false;
-          const finish = () => {
-            if (finished) return;
-            finished = true;
-            const parsed = parseInt(input.value, 10);
-            const finalBpm = (!isNaN(parsed) && parsed >= 20 && parsed <= 350) ? parsed : currentBpm;
-            bpmVal.textContent = `${finalBpm} BPM`;
-            updateDelays(finalBpm);
-            taps = [];
-          };
-
-          input.addEventListener('blur', finish);
-          input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-              finish();
-            } else if (e.key === 'Escape') {
-              finished = true;
-              bpmVal.textContent = `${currentBpm} BPM`;
-              updateDelays(currentBpm);
-            }
-          });
+        const setBpm = (bpm, fromBox) => {
+          bpmVal.textContent = `${bpm} BPM`;
+          if (!fromBox) bpmEntry.value = bpm;
+          updateDelays(bpm);
         };
 
-        bpmVal.addEventListener('dblclick', (e) => {
-          e.preventDefault();
-          makeBpmEditable();
+        let lastGoodBpm = 120;
+        bpmEntry.addEventListener('input', () => {
+          const parsed = parseInt(bpmEntry.value, 10);
+          if (!isNaN(parsed) && parsed >= 20 && parsed <= 350) {
+            lastGoodBpm = parsed;
+            taps = [];
+            setBpm(parsed, true);
+          }
         });
-
-        const tapPadEl = pipWindow.document.getElementById('tapPad');
-        if (tapPadEl) {
-          tapPadEl.addEventListener('dblclick', (e) => {
-            e.preventDefault();
-            makeBpmEditable();
-          });
-        }
+        bpmEntry.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { bpmEntry.value = lastGoodBpm; e.preventDefault(); }
+          if (e.key === 'Enter') bpmEntry.blur();
+        });
+        bpmEntry.addEventListener('blur', () => { bpmEntry.value = lastGoodBpm; });
 
         updateDelays(120);
 
@@ -2973,8 +3150,8 @@
             for (let i = 1; i < taps.length; i++) diffs.push(taps[i] - taps[i-1]);
             const avgMs = diffs.reduce((a, b) => a + b) / diffs.length;
             const bpm = Math.round(60000 / avgMs);
-            bpmVal.textContent = `${bpm} BPM`;
-            updateDelays(bpm);
+            lastGoodBpm = bpm;
+            setBpm(bpm);
           }
         });
 
@@ -2996,14 +3173,15 @@
         const on = factor !== 1;
         magnifyBtn.classList.toggle('active-btn', on);
         viewportArea.classList.toggle('magnified', on);
-        zoomLabel.textContent = on ? `${factor}x Zoom` : 'Zoom';
+        zoomLabel.textContent = `${factor}x`;
+        magnifyBtn.setAttribute('aria-label', `Zoom the doc, now ${factor}x`);
         iframe.style.zoom = on ? String(factor) : '';
       }
 
       magnifyBtn.addEventListener('click', () => setZoom((zoomIndex + 1) % ZOOM_LEVELS.length));
 
       // Focus / Tools button: Focus hides the row of tool buttons to leave more room for the doc;
-      // in Focus mode the same button becomes the rainbow Tools button that brings them back.
+      // in Focus mode the same button becomes the Tools button that brings them back.
       // The mini checklist is its own widget, so it stays visible either way.
       const toolsBtn = pipWindow.document.getElementById('toolsToggleBtn');
       function setToolsHidden(hidden) {
@@ -3011,6 +3189,8 @@
         toolsBtn.classList.toggle('tools-off', hidden);
         pipWindow.document.getElementById('toolsToggleEmoji').textContent = hidden ? '🧰' : '🎯';
         pipWindow.document.getElementById('toolsToggleLabel').textContent = hidden ? 'Tools' : 'Focus';
+        toolsBtn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+        toolsBtn.title = hidden ? 'Show the tool buttons again' : 'Focus: hide the tool buttons to make more room for the doc (the checklist stays)';
         try { localStorage.setItem('floatdoc_tools_hidden', hidden ? '1' : '0'); } catch (e) {}
       }
       toolsBtn.addEventListener('click', () => setToolsHidden(!toolbar.classList.contains('tools-hidden')));
@@ -3020,14 +3200,15 @@
       initGlossary(pipWindow.document, pipWindow);
 
     } catch (err) {
-      alert('Error opening window: ' + err.message);
+      console.error('Error opening window:', err);
+      showHomeNotice('The floating window could not open. Close any other floating window, then press LAUNCH! again.');
     }
   }
 
   document.getElementById('floatBtn').addEventListener('click', () => {
     let selectedDocId = seSelect.value || ampSelect.value || swSelect.value || docInput.value.trim();
     if (!selectedDocId) {
-      alert('Please select a project from a dropdown or paste a link.');
+      showHomeNotice('Pick a project from a list, or paste a Google Doc link.');
       return;
     }
     launchFloater(selectedDocId);
@@ -3037,6 +3218,14 @@
   // Chrome only opens the floating window from a real click, so a deep link pre-fills the doc
   // and asks the student to press LAUNCH! instead of trying to open it automatically.
   window.addEventListener('DOMContentLoaded', () => {
+    // Warn right away (not after pressing LAUNCH!) when this browser can't open the floating window.
+    if (!window.documentPictureInPicture) {
+      showHomeNotice(NEEDS_CHROME);
+      const btn = document.getElementById('floatBtn');
+      btn.disabled = true;
+      btn.textContent = 'Needs Chrome';
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     const docParam = params.get('doc');
     if (docParam) {
@@ -3503,6 +3692,12 @@
     }
   }
 
+  // Glossary words that only exist in Logic Pro get a small "Logic Pro" tag, so Soundtrap students know.
+  const LOGIC_ONLY_TERMS = new Set(['Alias', 'Anchor', 'Apple Loops', 'Arrangement Marker', 'Catch Mode', 'Drummer', 'Flex Pitch', 'Flex Time', 'Smart Controls', 'Smart Tempo', 'Track Stack', 'Live Loops', 'Step Sequencer', 'Inspector', 'Session Players', 'AI Mastering', 'Chord Track', 'Mastering Assistant', 'Quick Sampler', 'Alchemy']);
+  function isLogicOnlyTerm(term, def) {
+    return LOGIC_ONLY_TERMS.has(term) || /\bLogic\b/.test(def || '');
+  }
+
   function resolveGlossaryTerm(rawText) {
     if (!rawText) return null;
     let clean = rawText.trim().replace(/^[^a-zA-Z0-9+#]+|[^a-zA-Z0-9+#]+$/g, '').toLowerCase();
@@ -3600,7 +3795,7 @@
     tooltip.innerHTML = `
       <div class="tooltip-header">
         <span class="tooltip-title" id="glossaryTooltipTitle"></span>
-        <span class="tooltip-badge">LOGIC PRO 11</span>
+        <span class="tooltip-badge">Music Tech</span>
       </div>
       <div class="tooltip-body" id="glossaryTooltipBody"></div>
       <div class="tooltip-footer">Music Tech Dictionary • Lane Tech HS</div>
@@ -3730,6 +3925,19 @@
       if (currentTrigger === 'selection' && !e.target.closest('#logicGlossaryTooltip')) {
         setTimeout(handleSelectionCheck, 60);
       }
+      if (currentTrigger === 'click' && !e.target.closest('.chat-msg .logic-term')) {
+        hideTooltip('click');
+      }
+    });
+
+    // Click a dotted-underlined word in a helper answer to see its glossary definition.
+    doc.addEventListener('click', (e) => {
+      const termEl = e.target.closest && e.target.closest('.chat-msg .logic-term');
+      if (!termEl) return;
+      const matched = resolveGlossaryTerm(termEl.getAttribute('data-term') || termEl.textContent);
+      if (!matched) return;
+      showTooltipAtRange(matched.term, matched.def, termEl.getBoundingClientRect());
+      currentTrigger = 'click';
     });
 
     win.annotateGlossaryTerms = (container) => {
