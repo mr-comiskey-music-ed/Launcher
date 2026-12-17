@@ -661,6 +661,10 @@
           .toolbar button.checklist-btn.pulse { animation: none; }
         }
         .toolbar.tools-hidden .toolbar-nav { display: none; }
+        /* Chords & Notes / Drum Patterns when the row has room; Chords / Patterns when it doesn't (set by fitToolLabels) */
+        .toolbar-nav .lbl-short { display: none; }
+        .toolbar-nav.compact .lbl-long { display: none; }
+        .toolbar-nav.compact .lbl-short { display: inline; }
         /* In a narrow window the six tool buttons drop their emoji so they still fit on one line (the colors keep the groups) */
         @media (max-width: 540px) { .toolbar-nav .btn-emoji { display: none; } .toolbar-nav { gap: 4px; } .toolbar-nav button { padding: 4px 7px; } }
         @media (max-width: 400px) { .toolbar-main .btn-emoji { display: none; } }
@@ -1558,8 +1562,8 @@
           <button id="openShortcutsBtn" class="fam-learn"><span class="btn-emoji" aria-hidden="true">⌨️</span> Shortcuts</button>
           <button id="openMixTipsBtn" class="fam-learn"><span class="btn-emoji" aria-hidden="true">🎚️</span> Mix Tips</button>
           <button id="openGlossaryBtn" class="fam-learn" title="Look up a music tech word"><span class="btn-emoji" aria-hidden="true">📖</span> Glossary</button>
-          <button id="openChordsBtn" class="fam-make" title="Piano keyboard, chord charts and progressions"><span class="btn-emoji" aria-hidden="true">🎹</span> Chords</button>
-          <button id="openPatternsBtn" class="fam-make" title="Drum patterns you can play and download as MIDI"><span class="btn-emoji" aria-hidden="true">🥁</span> Patterns</button>
+          <button id="openChordsBtn" class="fam-make" title="Piano keyboard, chord charts and progressions"><span class="btn-emoji" aria-hidden="true">🎹</span> <span class="lbl-long">Chords &amp; Notes</span><span class="lbl-short">Chords</span></button>
+          <button id="openPatternsBtn" class="fam-make" title="Drum patterns you can play and download as MIDI"><span class="btn-emoji" aria-hidden="true">🥁</span> <span class="lbl-long">Drum Patterns</span><span class="lbl-short">Patterns</span></button>
           <button id="openBpmBtn" class="fam-make" title="Tap tempo and delay times"><span class="btn-emoji" aria-hidden="true">⏱️</span> BPM</button>
         </div>
       `;
@@ -3176,6 +3180,19 @@
         zoomLabel.textContent = `${factor}x`;
         magnifyBtn.setAttribute('aria-label', `Zoom the doc, now ${factor}x`);
         iframe.style.zoom = on ? String(factor) : '';
+        nudgeDocSize();
+      }
+
+      // Google's doc viewer can miss the size change when the zoom changes, and then stays stuck at the
+      // zoomed-in size (cut off, with its scroll bars in the wrong place). Changing the frame's width by
+      // 1px and back makes it measure the window again. Done twice, in case the viewer is slow to react.
+      let nudgeTimers = [];
+      function nudgeDocSize() {
+        nudgeTimers.forEach(t => clearTimeout(t));
+        nudgeTimers = [150, 700].map(delay => setTimeout(() => {
+          iframe.style.width = 'calc(100% - 1px)';
+          setTimeout(() => { iframe.style.width = ''; }, 60);
+        }, delay));
       }
 
       magnifyBtn.addEventListener('click', () => setZoom((zoomIndex + 1) % ZOOM_LEVELS.length));
@@ -3193,7 +3210,19 @@
         toolsBtn.title = hidden ? 'Show the tool buttons again' : 'Focus: hide the tool buttons to make more room for the doc (the checklist stays)';
         try { localStorage.setItem('floatdoc_tools_hidden', hidden ? '1' : '0'); } catch (e) {}
       }
-      toolsBtn.addEventListener('click', () => setToolsHidden(!toolbar.classList.contains('tools-hidden')));
+      toolsBtn.addEventListener('click', () => { setToolsHidden(!toolbar.classList.contains('tools-hidden')); fitToolLabels(); });
+
+      // Use the longer tool names only if all six tools still fit on one line.
+      const toolNav = toolbar.querySelector('.toolbar-nav');
+      function fitToolLabels() {
+        if (toolbar.classList.contains('tools-hidden')) return;
+        toolNav.classList.remove('compact');
+        const tops = Array.from(toolNav.children).map(b => b.offsetTop);
+        if (tops.some(t => t !== tops[0])) toolNav.classList.add('compact');
+      }
+      fitToolLabels();
+      pipWindow.addEventListener('resize', fitToolLabels);
+      if (pipWindow.document.fonts && pipWindow.document.fonts.ready) pipWindow.document.fonts.ready.then(fitToolLabels);
       try { if (localStorage.getItem('floatdoc_tools_hidden') === '1') setToolsHidden(true); } catch (e) {}
 
       // Initialize Logic Glossary & Inspector in the PiP Window
