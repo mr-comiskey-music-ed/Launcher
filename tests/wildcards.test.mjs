@@ -23,6 +23,22 @@ test('"Wild Cards: <deck>" shows the button and names the deck', () => {
   assert.deepEqual(readWildCardsLine("Wild Cards: Children's Song"), { mode: 'on', deck: "Children's Song" });
 });
 
+test('"CueCards:" works the same as "Wild Cards:"', () => {
+  assert.deepEqual(readWildCardsLine('CueCards: off'), { mode: 'off', deck: null });
+  assert.deepEqual(readWildCardsLine('Cue Cards: on'), { mode: 'on', deck: null });
+  assert.deepEqual(readWildCardsLine('CueCard: Music Production'), { mode: 'on', deck: 'Music Production' });
+  assert.equal(readWildCardsLine('Use CueCards: they help').mode, null); // only counts at the start of its own line
+  assert.equal(readWildCardsLine('Open CueCard if you are stuck.').mode, null);
+});
+
+test('cards keep their CueCard numbers after the AI check, for the Open CueCard link', () => {
+  const pool = [{ id: 'feel', name: 'Feel', cards: ['a', 'b', 'c', 'd'], nums: [1, 2, 3, 4] }];
+  assert.deepEqual(applyVerdict(pool, { show: true, blockedCategories: [], blockedCards: ['feel.2'] })[0].nums, [1, 3, 4]);
+  const prod = buildPool(BUILT_IN, findDeck(BUILT_IN, 'production'));
+  assert.deepEqual(prod[0].nums.slice(0, 3), [1, 2, 3]);
+  assert.equal(prod[0].nums.length, prod[0].cards.length);
+});
+
 test('off wins over on when a doc has both', () => {
   assert.equal(readWildCardsLine('Wild Cards: on\nWild Cards: off').mode, 'off');
 });

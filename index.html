@@ -634,7 +634,7 @@
         }
         .open-doc-link { text-decoration: none; }
         .toolbar-nav button { padding: 4px 8px; }
-        .toolbar button[hidden] { display: none; }  /* Wild Cards stays hidden until the server says this doc gets cards */
+        .toolbar button[hidden] { display: none; }  /* CueCards stays hidden until the server says this doc gets cards */
         /* utility buttons (Focus, Zoom, Open Doc) */
         .toolbar button.util-btn, .open-doc-link { background: #0F2E23; border: 1px solid #4C7A68; color: #E5EFE9; }
         .toolbar button.util-btn:hover, .open-doc-link:hover { background: #1B4D3E; border-color: #8FB5A5; }
@@ -666,8 +666,8 @@
         .toolbar-nav .lbl-short { display: none; }
         .toolbar-nav.compact .lbl-long { display: none; }
         .toolbar-nav.compact .lbl-short { display: inline; }
-        /* In a narrow window the six tool buttons drop their emoji so they still fit on one line (the colors keep the groups) */
-        @media (max-width: 540px) { .toolbar-nav .btn-emoji { display: none; } .toolbar-nav { gap: 4px; } .toolbar-nav button { padding: 4px 7px; } }
+        /* In a narrow window the tool buttons drop their emoji so they still fit on one line (the colors keep the groups) */
+        @media (max-width: 540px) { .toolbar-nav .btn-emoji { display: none; } .toolbar-nav { gap: 3px; } .toolbar-nav button { padding: 4px 6px; } }
         @media (max-width: 400px) { .toolbar-main .btn-emoji { display: none; } }
         .toolbar button.util-btn.active-btn { background: #E5EFE9; border-color: #ffffff; color: #133629; font-weight: 700; }
         .toolbar button.tools-toggle-btn.tools-off { background: #1B4D3E; border-color: #EAB308; color: #FEF08A; font-weight: 700; }
@@ -1543,7 +1543,7 @@
         .bass-fret-badge { margin-top: 6px; font-size: 11px; color: #FEF08A; font-weight: 600; line-height: 1.3; }
         .checklist-nudge { background: #0F2E23; border: 1.5px solid #EAB308; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; color: #FEF08A; font-size: 11.5px; font-weight: 700; line-height: 1.4; font-family: 'Cabin', sans-serif; }
 
-        /* Wild Cards: CueCard's paper cards on a fabric wall, in Launcher's greens. Only loads its pictures when opened. */
+        /* CueCards: CueCard's paper cards on a fabric wall, in Launcher's greens. Only loads its pictures when opened. */
         .modal-content.wildcards-modal { border-color: #A9766A; }
         .modal-content.wildcards-modal .modal-body {
           padding: 14px 12px 12px;
@@ -1598,6 +1598,8 @@
           font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(229,239,233,0.45);
         }
         .wc-link:hover { text-decoration-color: #E5EFE9; }
+        a.wc-link { display: inline-flex; align-items: center; gap: 3px; box-sizing: border-box; }
+        .wc-actions { column-gap: 6px; }
         .wc-note { margin: 10px 0 0; font-size: 11.5px; color: #b8c9c1; line-height: 1.4; }
         .wc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         @keyframes wc-deal { from { transform: rotateY(88deg); opacity: 0.4; } to { transform: rotateY(0deg); opacity: 1; } }
@@ -1627,7 +1629,7 @@
           <button id="openChordsBtn" class="fam-make" title="Piano keyboard, chord charts and progressions"><span class="btn-emoji" aria-hidden="true">🎹</span> <span class="lbl-long">Chords &amp; Notes</span><span class="lbl-short">Chords</span></button>
           <button id="openPatternsBtn" class="fam-make" title="Drum patterns you can play and download as MIDI"><span class="btn-emoji" aria-hidden="true">🥁</span> <span class="lbl-long">Drum Patterns</span><span class="lbl-short">Patterns</span></button>
           <button id="openBpmBtn" class="fam-make" title="Tap tempo and delay times"><span class="btn-emoji" aria-hidden="true">⏱️</span> BPM</button>
-          <button id="openWildCardsBtn" class="fam-make" hidden title="Draw creative prompt cards"><span class="btn-emoji" aria-hidden="true">🃏</span> <span class="lbl-long">Wild Cards</span><span class="lbl-short">Cards</span></button>
+          <button id="openWildCardsBtn" class="fam-make" hidden title="Draw CueCards: creative prompt cards"><span class="btn-emoji" aria-hidden="true">🃏</span> CueCards</button>
         </div>
       `;
       pipWindow.document.body.appendChild(toolbar);
@@ -3259,9 +3261,10 @@
       magnifyBtn.addEventListener('click', () => setZoom((zoomIndex + 1) % ZOOM_LEVELS.length));
 
       // ==========================================
-      // WILD CARDS: CueCard's creative prompt cards, dealt from the deck that fits this doc.
+      // CUECARDS: CueCard's creative prompt cards, dealt from the deck that fits this doc.
       // The server (api/wild-cards) reads the doc, picks the deck, and has the AI drop cards that would clash
-      // with a requirement. It also decides whether the button shows at all ("Wild Cards: on/off" in the doc wins).
+      // with a requirement. It also decides whether the button shows at all ("CueCards: on/off" in the doc wins).
+      // (Inside the code, and in the /api/wild-cards route, it keeps its first name: Wild Cards, wc.)
       // The hand, the locks, and the "no quick repeats" memory live only in this window: nothing is saved.
       // ==========================================
       const wildCardsBtn = pipWindow.document.getElementById('openWildCardsBtn');
@@ -3318,10 +3321,25 @@
           <div class="wc-actions">
             <button type="button" class="wc-main" id="wcRerollAll" ${unlocked === 0 ? 'disabled' : ''}>${mainLabel}</button>
             <button type="button" class="wc-link" id="wcCopy" title="Copy the cards so you can paste them into your doc">Copy as text</button>
+            <a class="wc-link" id="wcOpenApp" href="${escapeHtml(wcAppUrl())}" target="_blank" rel="noopener" title="Open these cards in the full CueCard app, in a new tab">Open CueCard <span aria-hidden="true">↗</span></a>
           </div>
           <p class="wc-note">Cards only change creative choices. Your checklist still comes first.</p>
           <div class="wc-sr" id="wcAnnounce" aria-live="polite"></div>
         `;
+      }
+
+      // The full CueCard app, showing this same hand (and the same locks) when the card numbers are known.
+      const CUECARD_APP = 'https://cuecard.mrcomiskey.com/';
+      function wcAppUrl() {
+        if (!wc.deck || !/^[a-z0-9-]+$/i.test(wc.deck.id || '')) return CUECARD_APP;
+        const params = new URLSearchParams({ deck: wc.deck.id });
+        const nums = wc.hand.map(s => wc.categories[s.catIdx].nums[s.cardIdx]);
+        if (nums.every(n => Number.isInteger(n) && n > 0)) {
+          params.set('cards', wc.hand.map((s, i) => `${wc.categories[s.catIdx].id}.${nums[i]}`).join(','));
+          const locked = wc.hand.filter(s => s.locked).map(s => wc.categories[s.catIdx].id);
+          if (locked.length) params.set('lock', locked.join(','));
+        }
+        return CUECARD_APP + '?' + params.toString().replace(/%2C/g, ',');
       }
 
       function wcAnnounce(slots) {
@@ -3359,7 +3377,7 @@
           if (slots.length) wcReroll(slots, '#wcRerollAll');
         } else if (e.target.closest('#wcCopy')) {
           const btn = e.target.closest('#wcCopy');
-          const text = 'Wild Cards\n' + wc.hand.map(s => `- ${wc.categories[s.catIdx].name}: ${wc.categories[s.catIdx].cards[s.cardIdx]}`).join('\n');
+          const text = 'CueCards\n' + wc.hand.map(s => `- ${wc.categories[s.catIdx].name}: ${wc.categories[s.catIdx].cards[s.cardIdx]}`).join('\n');
           const done = (ok) => { btn.textContent = ok ? 'Copied!' : 'Could not copy'; setTimeout(() => { btn.textContent = 'Copy as text'; }, 1600); };
           try { pipWindow.navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
         }
@@ -3371,7 +3389,7 @@
         if (firstTime) {
           for (let i = 0; i < Math.min(WC_HAND_SIZE, wc.categories.length); i++) wcDealSlot(i);
         }
-        modalTitle.textContent = '🃏 Wild Cards';
+        modalTitle.textContent = '🃏 CueCards';
         modalContentEl.classList.add('wildcards-modal');
         wcRender(firstTime ? wc.hand.map((_, i) => i) : []);
         modal.style.display = 'flex';
@@ -3387,20 +3405,24 @@
           if (!res.ok) return;
           const data = await res.json();
           if (!data || !data.show || !Array.isArray(data.categories)) {
-            if (data && data.reason) console.info('Wild Cards hidden:', data.source, data.reason);
+            if (data && data.reason) console.info('CueCards hidden:', data.source, data.reason);
             return;
           }
           wc.categories = data.categories.filter(c => c && typeof c.name === 'string' && Array.isArray(c.cards) && c.cards.length > 0)
-            .map(c => ({ id: String(c.id), name: c.name, cards: c.cards.filter(t => typeof t === 'string' && t.trim()) }))
+            .map(c => {
+              // keep each card with its CueCard number (used by the Open CueCard link)
+              const pairs = c.cards.map((t, i) => [t, Array.isArray(c.nums) ? Number(c.nums[i]) : NaN]).filter(([t]) => typeof t === 'string' && t.trim());
+              return { id: String(c.id), name: c.name, cards: pairs.map(p => p[0]), nums: pairs.map(p => p[1]) };
+            })
             .filter(c => c.cards.length > 0);
           if (!wc.categories.length) return;
           wc.deck = data.deck || null;
-          console.info('Wild Cards:', data.deck && data.deck.name, '|', data.source, '|', data.reason || '');
-          if (wc.deck && wc.deck.name) wildCardsBtn.title = `Draw creative prompt cards (${wc.deck.name} deck)`;
+          console.info('CueCards:', data.deck && data.deck.name, '|', data.source, '|', data.reason || '');
+          if (wc.deck && wc.deck.name) wildCardsBtn.title = `Draw CueCards: creative prompt cards (${wc.deck.name} deck)`;
           wildCardsBtn.hidden = false;
           if (typeof fitToolLabels === 'function') fitToolLabels();
         } catch (err) {
-          console.error('Wild Cards could not load:', err);
+          console.error('CueCards could not load:', err);
         }
       })();
 
@@ -3447,7 +3469,7 @@
       showHomeNotice('Pick a project from a list, or paste a Google Doc link.');
       return;
     }
-    // Which homepage list the doc came from tells Wild Cards which CueCard deck to use (a pasted link leaves it to the doc).
+    // Which homepage list the doc came from tells CueCards which CueCard deck to use (a pasted link leaves it to the doc).
     const course = seSelect.value ? 'se' : ampSelect.value ? 'amp' : swSelect.value ? 'sw' : '';
     launchFloater(selectedDocId, course);
   });

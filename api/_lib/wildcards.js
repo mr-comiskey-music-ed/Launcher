@@ -1,10 +1,12 @@
-// Wild Cards: CueCard's creative prompt cards, dealt inside the floating window.
+// CueCards: CueCard's creative prompt cards, dealt inside the floating window.
+// (The code and the /api/wild-cards route still use the feature's first name, "Wild Cards".)
 // Shared by api/wild-cards.js (Vercel) and server.ts (local dev).
 //
 // How it decides what to send the browser:
 //   1. Read the assignment doc's text (same reader as the checklist).
-//   2. A doc line "Wild Cards: off" hides the button, no questions asked. "Wild Cards: on" always shows it.
-//      "Wild Cards: Songwriting" (any CueCard deck name) shows it and picks that deck.
+//   2. A doc line "CueCards: off" hides the button, no questions asked. "CueCards: on" always shows it.
+//      "CueCards: Songwriting" (any CueCard deck name) shows it and picks that deck.
+//      The older spelling "Wild Cards: ..." works the same way.
 //      This check is plain code, never the AI, so the teacher always gets the last word.
 //   3. Pick a CueCard deck: the doc line's deck, else the homepage list the doc came from, else a guess from the doc's words.
 //   4. One Gemini call reads the doc and the deck and answers: is there enough creative choice to show the button,
@@ -68,11 +70,12 @@ export async function loadCards({ fetchImpl = fetch, now = Date.now() } = {}) {
 const normalize = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
- * Looks for a line like "Wild Cards: off", "Wild Cards: on", or "Wild Cards: Songwriting".
+ * Looks for a line like "CueCards: off", "CueCards: on", or "CueCards: Songwriting"
+ * ("CueCard", "Cue Cards", and the older "Wild Cards" work too).
  * Returns { mode: 'on' | 'off' | null, deck: string | null }. If any such line says off, off wins.
  */
 export function readWildCardsLine(text) {
-  const re = /^[ \t*•\-–]*wild[ \t]*cards?[ \t]*:[ \t]*([^\n\r]*?)[ \t.]*$/gim;
+  const re = /^[ \t*•\-–]*(?:wild|cue)[ \t]*cards?[ \t]*:[ \t]*([^\n\r]*?)[ \t.]*$/gim;
   let mode = null;
   let deck = null;
   let m;
@@ -115,8 +118,9 @@ export function buildPool(data, deck) {
   return deck.categories.map(id => {
     const own = deck.cards && Array.isArray(deck.cards[id]) ? deck.cards[id] : null;
     const shared = Array.isArray(data.categories[id].cards) ? data.categories[id].cards : [];
-    const cards = (own || shared).filter(c => typeof c === 'string' && c.trim()).map(c => c.trim());
-    return { id, name: data.categories[id].name || id, cards };
+    // nums = each card's number in CueCard (starting at 1), so the "Open CueCard" link can show the same hand
+    const kept = (own || shared).map((c, i) => [c, i + 1]).filter(([c]) => typeof c === 'string' && c.trim());
+    return { id, name: data.categories[id].name || id, cards: kept.map(([c]) => c.trim()), nums: kept.map(([, n]) => n) };
   }).filter(cat => cat.cards.length > 0);
 }
 
@@ -143,7 +147,7 @@ export function buildCheckPrompt({ docText, checklist, daw, pool }) {
   const doc = String(docText || '').slice(0, DOC_CHARS_FOR_AI).replace(/<\/?assignment_doc>/gi, '');
   const list = (checklist || []).map(i => `- ${i}`).join('\n') || '(none found)';
   const cards = pool.map(cat =>
-    `Category ${cat.id} (${cat.name}):\n` + cat.cards.map((c, i) => `  ${cat.id}.${i + 1}: ${c}`).join('\n')
+    `Category ${cat.id} (${cat.name}):\n` + cat.cards.map((c, i) => `  ${cat.id}.${cardNum(cat, i)}: ${c}`).join('\n')
   ).join('\n');
   const dawName = daw === 'soundtrap' ? 'Soundtrap (in Chrome on a Chromebook)' : daw === 'logic' ? 'Logic Pro' : 'not stated (usually Logic Pro)';
   return `<assignment_doc>\n${doc}\n</assignment_doc>\n\n<checklist>\n${list}\n</checklist>\n\nDAW: ${dawName}\n\n<cards>\n${cards}\n</cards>`;
@@ -167,6 +171,8 @@ export function parseVerdict(text) {
   };
 }
 
+const cardNum = (cat, i) => (Array.isArray(cat.nums) ? cat.nums[i] : i + 1);
+
 /** Drops the blocked cards and categories, and any category left too small to deal from. */
 export function applyVerdict(pool, verdict) {
   if (!verdict) return pool;
@@ -174,7 +180,12 @@ export function applyVerdict(pool, verdict) {
   const cards = new Set(verdict.blockedCards);
   return pool
     .filter(cat => !cats.has(cat.id.toLowerCase()))
-    .map(cat => ({ ...cat, cards: cat.cards.filter((_, i) => !cards.has(`${cat.id}.${i + 1}`.toLowerCase())) }))
+    .map(cat => {
+      const keep = cat.cards.map((_, i) => i).filter(i => !cards.has(`${cat.id}.${cardNum(cat, i)}`.toLowerCase()));
+      const out = { ...cat, cards: keep.map(i => cat.cards[i]) };
+      if (Array.isArray(cat.nums)) out.nums = keep.map(i => cat.nums[i]);
+      return out;
+    })
     .filter(cat => cat.cards.length >= MIN_CARDS_PER_CATEGORY);
 }
 
@@ -190,10 +201,10 @@ export async function getWildCards({ id, course }, { driveKey, geminiKey, ai, fe
   if (!doc || doc.text.length < 20) return hidden('no-doc', 'The doc could not be read.');
 
   const line = readWildCardsLine(doc.text);
-  if (line.mode === 'off') return hidden('doc-off', 'The doc says "Wild Cards: off".');
+  if (line.mode === 'off') return hidden('doc-off', 'The doc says CueCards are off.');
 
   const data = await loadCards({ fetchImpl });
-  // "Wild Cards: <something>" only counts when <something> is a real deck name; otherwise the line is ignored.
+  // "CueCards: <something>" only counts when <something> is a real deck name; otherwise the line is ignored.
   if (line.deck && !findDeck(data, line.deck)) { line.mode = null; line.deck = null; }
   const deck = chooseDeck(data, { lineDeck: line.deck, course: COURSE_DECKS[course] ? course : null, text: doc.text });
   const pool = buildPool(data, deck);
@@ -214,16 +225,16 @@ export async function getWildCards({ id, course }, { driveKey, geminiKey, ai, fe
         }
       });
       verdict = parseVerdict(response && response.text);
-      if (!verdict) console.error('Wild Cards: the AI answer could not be read');
+      if (!verdict) console.error('CueCards: the AI answer could not be read');
     } catch (e) {
-      console.error('Wild Cards AI check failed:', e && e.message ? e.message : e);
+      console.error('CueCards AI check failed:', e && e.message ? e.message : e);
     }
   }
 
   const deckInfo = { id: deck.id, name: deck.name || deck.id };
   if (!verdict) {
     // Without the AI check, only a teacher's "on" line shows the cards (unchecked). Otherwise stay hidden to be safe.
-    if (line.mode === 'on') return { show: true, deck: deckInfo, categories: pool, source: 'doc-on-unchecked', reason: 'The doc says Wild Cards are on (the AI check was not available, so no cards were filtered).' };
+    if (line.mode === 'on') return { show: true, deck: deckInfo, categories: pool, source: 'doc-on-unchecked', reason: 'The doc says CueCards are on (the AI check was not available, so no cards were filtered).' };
     return hidden('ai-unavailable', 'The AI check was not available.');
   }
 
@@ -252,7 +263,7 @@ export async function handleWildCards(req, res, opts = {}) {
     if (cacheable) res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
     return res.status(200).json(result);
   } catch (err) {
-    console.error('Wild Cards error:', err && err.message ? err.message : err);
+    console.error('CueCards error:', err && err.message ? err.message : err);
     return res.status(200).json({ show: false, deck: null, categories: [], source: 'error' });
   }
 }
