@@ -97,20 +97,39 @@ export function findDeck(data, name) {
   return data.decks.find(d => normalize(d.id) === want || normalize(d.name) === want) || null;
 }
 
-/** A rough guess from the doc's words, used only when the doc came from a pasted link. */
-export function guessDeckId(text) {
+/** Counts the words in the doc that point to each kind of project. */
+export function deckScores(text) {
   const t = String(text || '').toLowerCase();
   const count = (re) => (t.match(re) || []).length;
-  const songwriting = count(/\b(lyrics?|verses?|chorus(es)?|songwrit\w*|rhym\w*|hooks?|bridge)\b/g);
-  const engineering = count(/\b(mix(es|ing)?|mixdown|record(ing)?s?|microphones?|mics?|podcasts?|foley|gain staging|eq|compress(ion|or)|engineer\w*)\b/g);
-  const production = count(/\b(beats?|samples?|sampling|loops?|drums?|808s?|produc\w*|midi|synths?|remix\w*)\b/g);
+  return {
+    songwriting: count(/\b(lyrics?|verses?|chorus(es)?|songwrit\w*|rhym\w*|hooks?|bridge)\b/g),
+    engineering: count(/\b(mix(es|ing)?|mixdown|record(ing)?s?|microphones?|mics?|podcasts?|foley|gain staging|eq|compress(ion|or)|engineer\w*)\b/g),
+    production: count(/\b(beats?|samples?|sampling|loops?|drums?|808s?|produc\w*|midi|synths?|remix\w*)\b/g)
+  };
+}
+
+/** A rough guess from the doc's words, used only when the doc came from a pasted link. */
+export function guessDeckId(text) {
+  const { songwriting, engineering, production } = deckScores(text);
   if (songwriting > engineering && songwriting > production) return 'songwriting';
   if (engineering > production && engineering > songwriting) return 'engineering';
   return 'production';
 }
 
+/**
+ * Picks the deck: the doc's "CueCards: <deck>" line, else the homepage list, else a guess from the words.
+ * Sound Engineering does both kinds of project (recording and mixing, but also beats from drums and loops), so for
+ * that list the doc's words choose between the Sound Engineering and Music Production decks (a tie stays Sound Engineering).
+ */
 export function chooseDeck(data, { lineDeck, course, text }) {
-  return findDeck(data, lineDeck) || findDeck(data, COURSE_DECKS[course]) || findDeck(data, guessDeckId(text)) || data.decks[0];
+  const fromLine = findDeck(data, lineDeck);
+  if (fromLine) return fromLine;
+  if (course === 'se') {
+    const s = deckScores(text);
+    const pick = findDeck(data, s.production > s.engineering ? 'production' : 'engineering');
+    if (pick) return pick;
+  }
+  return findDeck(data, COURSE_DECKS[course]) || findDeck(data, guessDeckId(text)) || data.decks[0];
 }
 
 /** The deck's categories with their cards. A deck's own cards replace the shared ones for that category. */

@@ -77,8 +77,9 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Deals 3 cards, each from a different category. Lock and Reroll on each card, plus "Reroll N cards", "Copy as text", and "Open CueCard ↗"
   (opens cuecard.mrcomiskey.com in a new tab with the same deck, cards, and locks, using CueCard's `?deck=&cards=&lock=` link).
   CueCard's "no quick repeats" rule is kept. The hand lives only in the window's memory: nothing is saved.
-- **Deck:** a `CueCards: <deck name>` doc line, else the homepage list (SE → Sound Engineering, AMP → Music Production,
-  SW → Songwriting), else a guess from the doc's words. Any CueCard deck name works, including Project and the spirals.
+- **Deck:** a `CueCards: <deck name>` doc line, else the homepage list (AMP → Music Production, SW → Songwriting), else a
+  guess from the doc's words. SE docs pick between Sound Engineering and Music Production by their words (`deckScores`),
+  because SE also does beat projects (e.g. "Project #3: Drums & Loops" gets Music Production); a tie stays Sound Engineering. Any CueCard deck name works, including Project and the spirals.
 - **Teacher override (plain code, tested):** `CueCards: off` always hides it (and skips the AI). `CueCards: on` or a deck
   name always shows it. `CueCard:`, `Cue Cards:`, and the older `Wild Cards:` work the same. A value that isn't on, off, or a deck name is ignored. If any line says off, off wins.
 - **AI check:** one Gemini call per doc (CDN-cached 10 minutes, so a class shares it) decides show/hide and blocks clashing

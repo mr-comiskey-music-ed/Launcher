@@ -76,6 +76,17 @@ test('deck choice: doc line, then homepage list, then a guess from the words', (
   assert.equal(guessDeckId(''), 'production');
 });
 
+test('Sound Engineering docs get the Sound Engineering or Music Production deck, by their words', () => {
+  // the real "Project #3: Drums & Loops" doc is beat-making, so it gets Music Production
+  const beat = 'Add programmed drums with the Patterns Beatmaker. Add loops with other instruments. Do not use any loops that have drums in them. Start with a bass/808/bass synth loop.';
+  assert.equal(chooseDeck(BUILT_IN, { lineDeck: null, course: 'se', text: beat }).id, 'production');
+  assert.equal(chooseDeck(BUILT_IN, { lineDeck: null, course: 'se', text: 'Record a podcast with two mics, then mix it.' }).id, 'engineering');
+  assert.equal(chooseDeck(BUILT_IN, { lineDeck: null, course: 'se', text: 'Have fun.' }).id, 'engineering'); // a tie stays Sound Engineering
+  assert.equal(chooseDeck(BUILT_IN, { lineDeck: 'Sound Engineering', course: 'se', text: beat }).id, 'engineering'); // the doc line still wins
+  // the other lists don't change
+  assert.equal(chooseDeck(BUILT_IN, { lineDeck: null, course: 'amp', text: 'Record a podcast with two mics, then mix it.' }).id, 'production');
+});
+
 test('buildPool uses a deck\'s own cards in place of the shared ones', () => {
   const eng = buildPool(BUILT_IN, findDeck(BUILT_IN, 'engineering'));
   assert.deepEqual(eng.map(c => c.id), ['production', 'scenario', 'feel', 'wildcard']);
