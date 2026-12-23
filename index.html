@@ -3445,7 +3445,6 @@
       }
       toolsBtn.addEventListener('click', () => { setToolsHidden(!toolbar.classList.contains('tools-hidden')); fitToolLabels(); });
 
-      // Use the longer tool names only if all the tools still fit on one line.
       const toolNav = toolbar.querySelector('.toolbar-nav');
       // Three steps: long names, then short names (Chords, Patterns), then also "Cards" for CueCards.
       function fitToolLabels() {
