@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { getDocLists, FALLBACK_SE, FALLBACK_AMP } from './api/_lib/docs.js';
 import { fetchChecklist } from './api/_lib/checklist.js';
 import { handleChat } from './api/_lib/chat.js';
+import { handleWildCards } from './api/_lib/wildcards.js';
 import path from 'path';
 import fs from 'fs';
 
@@ -15,7 +16,7 @@ async function startServer() {
 
   app.use(express.json());
 
-  // The three API routes share their logic with the Vercel functions in /api (see api/_lib),
+  // The API routes share their logic with the Vercel functions in /api (see api/_lib),
   // so the local dev server and the live site behave identically.
   const driveKey = () => process.env.GOOGLE_DRIVE_API_KEY || process.env.GEMINI_API_KEY;
 
@@ -42,6 +43,8 @@ async function startServer() {
   });
 
   app.all('/api/chat', (req, res) => handleChat(req, res, { apiKey: process.env.GEMINI_API_KEY }));
+
+  app.get('/api/wild-cards', (req, res) => handleWildCards(req, res, { driveKey: driveKey(), geminiKey: process.env.GEMINI_API_KEY }));
 
   // Dedicated YouTube Embed Relay page to provide verified Referer & Origin
   app.get('/yt-embed.html', (req, res) => {

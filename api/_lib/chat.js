@@ -122,7 +122,7 @@ export function buildSystemInstruction(daw) {
   return SYSTEM_INSTRUCTION;
 }
 
-const SAFETY_SETTINGS = [
+export const SAFETY_SETTINGS = [
   'HARM_CATEGORY_HARASSMENT',
   'HARM_CATEGORY_HATE_SPEECH',
   'HARM_CATEGORY_SEXUALLY_EXPLICIT',
@@ -177,7 +177,7 @@ export function checkRateLimit(key, now = Date.now(), limit = LIMITS.requestsPer
 }
 export function resetRateLimit() { hits.clear(); }
 
-function clientKey(req) {
+export function clientKey(req) {
   const h = req.headers || {};
   const fwd = h['x-vercel-forwarded-for'] || h['x-forwarded-for'] || '';
   return String(fwd).split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'unknown';
@@ -195,7 +195,7 @@ export function originAllowed(req) {
   return name === 'mrcomiskey.com' || name.endsWith('.mrcomiskey.com') || name === 'localhost' || name === '127.0.0.1';
 }
 
-async function createClient(apiKey) {
+export async function createClient(apiKey) {
   const { GoogleGenAI } = await import('@google/genai');
   return new GoogleGenAI({ apiKey, httpOptions: { headers: { 'User-Agent': 'aistudio-build' } } });
 }

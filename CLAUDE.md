@@ -17,6 +17,10 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
   - `fetch-checklist` → `_lib/checklist.js`: reads the doc's checkbox list; also `detectDaw()` (Logic vs Soundtrap).
   - `chat` → `_lib/chat.js`: Gemini helper; `buildSystemInstruction(daw)`, Logic-first, adapts for Soundtrap.
   - `download-midi`
+  - `wild-cards` → `_lib/wildcards.js`: Wild Cards (CueCard's cards in the floating window). Reads the doc, checks the
+    `Wild Cards:` line, picks a CueCard deck, and makes one Gemini call that decides whether the button shows and drops
+    cards that would clash with a requirement. Cards come live from `cuecard.mrcomiskey.com/cards.json` (cached 10 minutes),
+    with a built-in backup in `_lib/cuecard-cards.js` (refresh it with `node scripts/sync-cuecard-cards.mjs`; don't hand-edit).
 - `src/` (React): mostly unused leftovers from the original AI Studio template; the real app is index.html.
 - Icons: `public/favicon.ico`, `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png`, `icon.svg` (rocket-fader icon).
   Google Classroom needs these real files. It caches link icons for days or weeks.
@@ -46,8 +50,8 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Zoom (1x / 1.5x / 2x) uses CSS `zoom` on the doc iframe. Don't switch back to `transform: scale`, which made the
   Google Doc blurry on Chromebooks.
 - Floating window layout (December 2026 design pass): row 1 has the gold Checklist button (shows "2/6"), Ask AI, Focus, Zoom, and Doc.
-  Row 2 has the six tools in three soft color families: learn (teal: Shortcuts, Mix Tips, Glossary), make (clay: Chords,
-  Patterns, BPM), and help (plum: Ask AI). Gold is for the Checklist only. Focus hides row 2; Checklist and Ask AI stay visible.
+  Row 2 has the tools in three soft color families: learn (teal: Shortcuts, Mix Tips, Glossary), make (clay: Chords,
+  Patterns, BPM, and Wild Cards when the doc gets them), and help (plum: Ask AI). Gold is for the Checklist only. Focus hides row 2; Checklist and Ask AI stay visible.
 - The checklist panel sits BELOW the doc (never on top of it). Folding it shows one line with progress and the next step,
   and the fold is remembered. The Checklist button rings 3 times when the window opens, then stops.
 - Esc closes the top window, chat, or picture; C opens the checklist and / opens the helper (when not typing).
@@ -66,22 +70,21 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 - Claude can't open the Vercel preview or live site from a cloud session, and has never seen the app run against a real
   Google Doc or real Gemini. The owner is the real tester. Say plainly what was and wasn't verified.
 
-## Planned features (not built yet; full write-up and open questions in `TODO.md`)
-- **Wild Cards ("Draw a card").** Based on CueCard, which exists but is still in development. On hold: don't
-  borrow from CueCard or build this until he says so.
-  - A new tool button in the top tool row (hides with Focus like the other tools) deals 2–3 AI-written cards from the open doc and its checklist. Students can lock
-    cards and reroll the rest. Cards shape only creative choices (sounds, sources, feel, structure, a twist) and must never
-    remove, replace, or contradict a requirement. One sentence each, specific, school-appropriate, doable in the doc's DAW,
-    and a little playful.
-  - The AI hides the button when a doc has little creative choice. A doc line `Wild Cards: off` or `Wild Cards: on`
-    always overrides it (check that line in plain code, with tests).
-  - Separate from the AI helper: the chat doesn't need to know which cards were drawn.
-  - Don't put "Stuck?" in the button label: it reads as technical help, which is the AI helper's job.
-  - Teacher preview happens in a Claude session, not in the app: he gives Claude a doc, and Claude shows a sample hand and
-    the on/off decision with a reason, so he can decide whether to add an override line.
-  - Look: match the current Launcher UI (no dark/light themes). Cards may flip or deal in, CueCard-style.
-  - No student data, nothing saved (locked cards live in memory only), lightweight for Chromebooks, and Oxford commas in
-    all UI text.
+## Wild Cards (built December 2026; imported from CueCard, `mr-comiskey-music-ed/cuecard`)
+- A clay "make" tool button, 🃏 Wild Cards ("Cards" when the row is tight), at the end of the tool row. It stays hidden
+  until `/api/wild-cards` says this doc gets cards, and it hides with Focus like the other tools.
+- Deals 3 cards, each from a different category. Lock and Reroll on each card, plus "Reroll N cards" and "Copy as text".
+  CueCard's "no quick repeats" rule is kept. The hand lives only in the window's memory: nothing is saved.
+- **Deck:** a `Wild Cards: <deck name>` doc line, else the homepage list (SE → Sound Engineering, AMP → Music Production,
+  SW → Songwriting), else a guess from the doc's words. Any CueCard deck name works, including Project and the spirals.
+- **Teacher override (plain code, tested):** `Wild Cards: off` always hides it (and skips the AI). `Wild Cards: on` or a deck
+  name always shows it. A value that isn't on, off, or a deck name is ignored. If any line says off, off wins.
+- **AI check:** one Gemini call per doc (CDN-cached 10 minutes, so a class shares it) decides show/hide and blocks clashing
+  cards or whole categories. If the AI fails, the button stays hidden unless the doc says on (then cards are unfiltered).
+  The AI helper chat doesn't know which cards were drawn. Why it was shown or hidden is logged to the window's console.
+- Look: Launcher colors and Cabin, CueCard's paper cards, band colors, and metal pin, on CueCard's fabric photo tinted green
+  (`public/wildcards/`). The deal flip respects reduced motion.
+- Teacher preview still happens in a Claude session: give Claude a doc, and Claude shows a sample hand and the on/off call.
 
 ## Open follow-ups (as of December 2026)
 - Check that the ✍️ Songwriting dropdown lists docs on the live site. If it says "unavailable," the Drive folder isn't shared as "Anyone with the link can view."

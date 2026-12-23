@@ -166,12 +166,14 @@ async function timedFetch(fetchImpl, url, options = {}) {
   return fetchImpl(url, { ...options, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 }
 
-/** Loads a doc's text (Drive API first, published page as backup) and returns { items, note? }. */
-export async function fetchChecklist(rawId, { apiKey, fetchImpl = fetch } = {}) {
+/**
+ * Loads a doc's plain text (Drive API first, published page as backup).
+ * Returns { id, text } (text is '' when the doc could not be read), or null when the ID is not a valid doc reference.
+ * Used by the checklist and by Wild Cards.
+ */
+export async function fetchDocText(rawId, { apiKey, fetchImpl = fetch } = {}) {
   const id = parseDocRef(rawId);
-  if (!id) {
-    return { items: [], note: 'That does not look like a Google Doc link or ID. Paste the link from the doc’s Share button.' };
-  }
+  if (!id) return null;
 
   let targetId = id;
   let textContent = '';
@@ -207,6 +209,17 @@ export async function fetchChecklist(rawId, { apiKey, fetchImpl = fetch } = {}) 
       console.error('Error fetching published doc:', e.message);
     }
   }
+
+  return { id, text: textContent || '' };
+}
+
+/** Loads a doc's text and returns { items, daw?, note? }. */
+export async function fetchChecklist(rawId, { apiKey, fetchImpl = fetch } = {}) {
+  const doc = await fetchDocText(rawId, { apiKey, fetchImpl });
+  if (!doc) {
+    return { items: [], note: 'That does not look like a Google Doc link or ID. Paste the link from the doc’s Share button.' };
+  }
+  const textContent = doc.text;
 
   const items = parseChecklist(textContent);
   const daw = detectDaw(textContent);
