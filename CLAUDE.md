@@ -72,7 +72,7 @@ stored anywhere (no names, no backend storage). Browser-local storage in the stu
 
 ## CueCards (built December 2026 as "Wild Cards"; imported from CueCard, `mr-comiskey-music-ed/cuecard`)
 - Students see it as **CueCards**. File names, the `/api/wild-cards` route, and code names (`wc`) keep the old name.
-- A clay "make" tool button, 🃏 CueCards, at the end of the tool row. It stays hidden
+- A clay "make" tool button, 🃏 CueCards ("Cards" when even the short tool names don't fit on one line), at the end of the tool row. It stays hidden
   until `/api/wild-cards` says this doc gets cards, and it hides with Focus like the other tools.
 - Deals 3 cards, each from a different category. Lock and Reroll on each card, plus "Reroll N cards", "Copy as text", and "Open CueCard ↗"
   (opens cuecard.mrcomiskey.com in a new tab with the same deck, cards, and locks, using CueCard's `?deck=&cards=&lock=` link).

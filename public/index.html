@@ -666,6 +666,10 @@
         .toolbar-nav .lbl-short { display: none; }
         .toolbar-nav.compact .lbl-long { display: none; }
         .toolbar-nav.compact .lbl-short { display: inline; }
+        /* CueCards becomes just "Cards" only when even the short names don't fit on one line */
+        .toolbar-nav .lbl-tight { display: none; }
+        .toolbar-nav.tight .lbl-roomy { display: none; }
+        .toolbar-nav.tight .lbl-tight { display: inline; }
         /* In a narrow window the tool buttons drop their emoji so they still fit on one line (the colors keep the groups) */
         @media (max-width: 540px) { .toolbar-nav .btn-emoji { display: none; } .toolbar-nav { gap: 3px; } .toolbar-nav button { padding: 4px 6px; } }
         @media (max-width: 400px) { .toolbar-main .btn-emoji { display: none; } }
@@ -1629,7 +1633,7 @@
           <button id="openChordsBtn" class="fam-make" title="Piano keyboard, chord charts and progressions"><span class="btn-emoji" aria-hidden="true">🎹</span> <span class="lbl-long">Chords &amp; Notes</span><span class="lbl-short">Chords</span></button>
           <button id="openPatternsBtn" class="fam-make" title="Drum patterns you can play and download as MIDI"><span class="btn-emoji" aria-hidden="true">🥁</span> <span class="lbl-long">Drum Patterns</span><span class="lbl-short">Patterns</span></button>
           <button id="openBpmBtn" class="fam-make" title="Tap tempo and delay times"><span class="btn-emoji" aria-hidden="true">⏱️</span> BPM</button>
-          <button id="openWildCardsBtn" class="fam-make" hidden title="Draw CueCards: creative prompt cards"><span class="btn-emoji" aria-hidden="true">🃏</span> CueCards</button>
+          <button id="openWildCardsBtn" class="fam-make" hidden title="Draw CueCards: creative prompt cards"><span class="btn-emoji" aria-hidden="true">🃏</span> <span class="lbl-roomy">CueCards</span><span class="lbl-tight">Cards</span></button>
         </div>
       `;
       pipWindow.document.body.appendChild(toolbar);
@@ -3446,11 +3450,16 @@
 
       // Use the longer tool names only if all the tools still fit on one line.
       const toolNav = toolbar.querySelector('.toolbar-nav');
+      // Three steps: long names, then short names (Chords, Patterns), then also "Cards" for CueCards.
       function fitToolLabels() {
         if (toolbar.classList.contains('tools-hidden')) return;
-        toolNav.classList.remove('compact');
-        const tops = Array.from(toolNav.children).filter(b => !b.hidden).map(b => b.offsetTop);
-        if (tops.some(t => t !== tops[0])) toolNav.classList.add('compact');
+        const wraps = () => {
+          const tops = Array.from(toolNav.children).filter(b => !b.hidden).map(b => b.offsetTop);
+          return tops.some(t => t !== tops[0]);
+        };
+        toolNav.classList.remove('compact', 'tight');
+        if (wraps()) toolNav.classList.add('compact');
+        if (wraps()) toolNav.classList.add('tight');
       }
       fitToolLabels();
       pipWindow.addEventListener('resize', fitToolLabels);
